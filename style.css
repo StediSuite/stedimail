@@ -84,7 +84,7 @@ a { color: var(--accent); }
 .menu-btn { font-size: 1.2rem; padding: .3rem .7rem; }
 
 .sidebar {
-  flex: 0 0 236px; overflow-y: auto; padding: .6rem .5rem .6rem 0;
+  flex: 0 0 var(--side-w, 236px); overflow-y: auto; padding: .6rem .5rem .6rem 0;
   background: var(--panel); border-right: 1px solid var(--border);
 }
 .nav-item { display: flex; align-items: center; border-radius: 0 18px 18px 0; }
@@ -150,7 +150,7 @@ a.nav-main { color: var(--text); text-decoration: none; }
 .menu-swatches { display: flex; flex-wrap: wrap; gap: .35rem; padding: .2rem 1rem .4rem; }
 .menu-swatches .swatch { width: 28px; min-height: 28px; }
 @media (max-width: 800px) {
-  .sidebar { position: fixed; top: var(--bar-h, 56px); bottom: 0; left: 0; z-index: 9; width: 236px; box-shadow: 4px 0 16px rgba(0,0,0,.2); }
+  .sidebar { position: fixed; top: var(--bar-h, 56px); bottom: 0; left: 0; z-index: 9; width: 236px; flex-basis: auto; box-shadow: 4px 0 16px rgba(0,0,0,.2); }
 }
 .column {
   /* min-width 0: without it a column widens to fit whichever card the pointer is on (Paul, 2026-11-06) */
@@ -654,7 +654,7 @@ body.reader-resizing, body.reader-resizing * { cursor: ew-resize !important; use
   .board { gap: 0; padding: .75rem; overflow-x: hidden; }
   .column, body.cols-sized .column { flex: 1 1 100% !important; width: 100%; max-width: none; }
   .column:not(.phone-shown), .add-column { display: none !important; }
-  .col-resize, .reader-resize, .reader-widen { display: none !important; }
+  .col-resize, .reader-resize, .reader-widen, .side-resize { display: none !important; }
   .reader { width: 100% !important; padding: .75rem; }
   .reader-head { margin: -.75rem -.75rem 0; padding: .75rem; }
   .reader-top { top: -.75rem; margin: -.75rem -.75rem 0; padding: 0 .75rem .5rem; }
@@ -741,7 +741,7 @@ dialog.report pre { white-space: pre-wrap; font-size: 12px; max-height: 180px; o
 .bar #btn-tasks { margin-right: 10px; width: 76px; }   /* apart from the gear; twice as wide (Paul, 2026-11-09) */
 .bar #btn-tasks[aria-pressed="true"] { background: #9fbf5a; border-color: #9fbf5a; color: #1b1d21; }
 body:not(.tasks-on) #tasks, body:not(.tasks-on) #tasks-note { display: none !important; }
-body.tasks-on #board, body.tasks-on #sidebar, body.tasks-on #bulk,
+body.tasks-on #board, body.tasks-on #sidebar, body.tasks-on #side-resize, body.tasks-on #bulk,
 body.tasks-on #search-form, body.tasks-on #btn-refresh, body.tasks-on #col-picker, body.tasks-on #btn-menu { display: none !important; }
 .tasks-note { gap: 1rem; }
 /* Add a task: the ✓ box in every mail column's title bar, the green + on StediTask's To do (Paul, 2026-11-08) */
@@ -1513,3 +1513,15 @@ body.reader-pop .reader {
 }
 #reader-pop-back { position: fixed; inset: 0; z-index: 59; background: rgba(0, 0, 0, .55); }
 body.reader-pop #reader-resize { display: none; }
+
+/* Folder list (left bar): drag its right edge to widen it so long label names show in full (issue #16).
+   The handle is 14px wide (easy to hit with a tremor) but takes no room of its own. */
+.side-resize { flex: 0 0 0; position: relative; z-index: 6; width: 0; cursor: ew-resize; touch-action: none; }
+.side-resize::before { content: ''; position: absolute; top: 0; bottom: 0; left: -7px; width: 14px; }
+.side-resize::after {
+  content: ''; position: absolute; top: 50%; left: -2px; width: 4px; height: 56px; margin-top: -28px;
+  border-radius: 2px; background: var(--accent); opacity: 0; transition: opacity .15s;
+}
+.side-resize:hover::after, .side-resize:focus-visible::after, body.side-resizing .side-resize::after { opacity: .8; }
+.sidebar[hidden] + .side-resize { display: none; }
+body.side-resizing, body.side-resizing * { cursor: ew-resize !important; user-select: none; }

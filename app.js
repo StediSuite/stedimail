@@ -65,7 +65,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const BROWSER_KEYS = new Set(['clientId', 'email']);
 const SETUP_KEYS = new Set(['allTaskSorts', 'barColor', 'cleanupNever', 'collapsedCols', 'columnLabels', 'columns',
   'colWidth', 'ganttDayW', 'gtasksAsked', 'gtasksLink', 'hiddenFolders', 'inboxName', 'labelsMore', 'navMore',
-  'nestCollapsed', 'newMailCols', 'newMailNests', 'readerWidth', 'readerWidthBefore', 'recentSearches', 'sidebar',
+  'nestCollapsed', 'newMailCols', 'newMailNests', 'readerWidth', 'readerWidthBefore', 'recentSearches', 'sidebar', 'sidebarWidth',
   'sigDesign', 'sigLocalFonts', 'sigShade', 'sortRanges', 'sorts', 'stediTaskLink', 'taskProject', 'taskView',
   'undoSend', 'unsubscribed']);
 const SETUP_SAVE_MS = 10 * 1000;
@@ -116,6 +116,7 @@ const settings = {
   colWidth: store.get('colWidth', null),   // px shared by all columns; null = automatic
   collapsedCols: store.get('collapsedCols', []), // names of columns minimized to a vertical strip
   readerWidth: store.get('readerWidth', null),
+  sidebarWidth: store.get('sidebarWidth', null),   // px of the folder list on the left; null = normal (236)
   barColor: store.get('barColor', null),   // title bar color (#rrggbb); null = default olive   // px for the opened-email panel; null = normal (760)
 };
 
@@ -5066,6 +5067,50 @@ function widenButton() {
   return b;
 }
 
+// The folder list on the left can be widened (issue #16): drag its right edge, or focus it and use the
+// left/right arrow keys. Double-click for the normal width. Remembered per account.
+const SIDE_NORMAL = 236, SIDE_MIN = 180;
+const sideMax = () => Math.max(SIDE_MIN, Math.min(600, Math.round(window.innerWidth / 2)));
+function applySidebarWidth(w) {
+  if (w) document.body.style.setProperty('--side-w', `${Math.min(Math.max(w, SIDE_MIN), sideMax())}px`);
+  else document.body.style.removeProperty('--side-w');
+}
+function setSidebarWidth(w) {
+  settings.sidebarWidth = w;
+  store.set('sidebarWidth', w);
+  applySidebarWidth(w);
+}
+function setupSidebarResize() {
+  const h = $('#side-resize');
+  if (!h) return;
+  h.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    h.setPointerCapture(e.pointerId);
+    document.body.classList.add('side-resizing');
+    const left = $('#sidebar').getBoundingClientRect().left;
+    const move = (ev) => {
+      settings.sidebarWidth = Math.round(Math.min(sideMax(), Math.max(SIDE_MIN, ev.clientX - left)));
+      applySidebarWidth(settings.sidebarWidth);
+    };
+    const up = () => {
+      h.removeEventListener('pointermove', move);
+      document.body.classList.remove('side-resizing');
+      setSidebarWidth(settings.sidebarWidth);
+    };
+    h.addEventListener('pointermove', move);
+    h.addEventListener('pointerup', up, { once: true });
+    h.addEventListener('pointercancel', up, { once: true });
+  });
+  h.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const cur = settings.sidebarWidth || SIDE_NORMAL;
+    setSidebarWidth(Math.min(sideMax(), Math.max(SIDE_MIN, cur + (e.key === 'ArrowRight' ? 20 : -20))));
+  });
+  h.addEventListener('dblclick', () => setSidebarWidth(null));
+  window.addEventListener('resize', () => applySidebarWidth(settings.sidebarWidth));
+}
+
 function setupReaderResize() {
   const h = $('#reader-resize');
   h.addEventListener('pointerdown', (e) => {
@@ -9268,7 +9313,9 @@ async function start() {
   applyColumnWidth(settings.colWidth);
   applyReaderWidth(settings.readerWidth);
   markDownloads(store.get('downloadsUnseen', false));
+  applySidebarWidth(settings.sidebarWidth);
   setupReaderResize();
+  setupSidebarResize();
   setupCopyFloat();
   show('board');
   drawSaved();
