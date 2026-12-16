@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")"
 [ "$(git symbolic-ref -q --short HEAD)" = next ] || { echo "deploy.sh: switch to the next branch first (git switch next)"; exit 1; }
 v=$(date +%Y%m%d%H%M%S)
-sed -i -E "s/(app\.js|pagemap\.js|style\.css|theme\.js)(\?v=[0-9]+)?\"/\1?v=$v\"/g" index.html
+sed -i -E "s/(app\.js|pagemap\.js|style\.css|theme\.js|google-api\.js)(\?v=[0-9]+)?\"/\1?v=$v\"/g" index.html
 node --check app.js
 git add -A
 git -c user.name="StediSuite" -c user.email="stedisuite@gmail.com" commit -q -m "${1:-Update}

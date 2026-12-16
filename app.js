@@ -2774,11 +2774,9 @@ function loadPicker() {
     const failed = () => { pickerLoading = null; reject(new Error('Google\'s file window didn\'t load')); };
     const go = () => gapi.load('picker', { callback: resolve, onerror: failed });
     if (window.gapi) { go(); return; }
-    const s = document.createElement('script');
-    s.src = 'https://apis.google.com/js/api.js';
-    s.onload = go;
-    s.onerror = failed;
-    document.head.append(s);
+    // google-api.js is on the website only: an extension may not load code from the internet.
+    if (!window.stediLoadGoogleApi) { failed(); return; }
+    window.stediLoadGoogleApi().then(go, failed);
   });
   return pickerLoading;
 }
