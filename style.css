@@ -1834,3 +1834,11 @@ html.light .demo-videos-btn:hover { background: rgba(220, 60, 60, .22); border-c
 html:not(.light) .card:not(.unread):not(.task-card) .people,
 html:not(.light) .card:not(.unread):not(.task-card) .subj { color: oklch(from color-mix(in srgb, var(--text) 50%, var(--muted)) calc(l * 1.05) c h); }
 html:not(.light) .card:not(.unread):not(.task-card) .body { color: oklch(from color-mix(in srgb, var(--text) 35%, var(--muted)) calc(l * 1.05) c h); }
+/* Mics in large text boxes (message, Outline, description): ring 10% bigger, 31px; icon stays 17px.
+   The message's mic drawn like the others: white icon, the same ring (Paul, 2026-12-17). */
+.reply-frame .dictate-center, dialog.task-edit .outline-wrap .dictate-small, dialog.report .outline-wrap .dictate-small {
+  width: 31px; height: 31px; min-height: 0; }
+.reply-frame .dictate-center { color: var(--text); border-color: var(--muted); }
+.reply-frame .dictate-center:hover { background: var(--col); border-color: var(--accent); }   /* blue on hover, like every other button (Paul, 2026-12-17) */
+.reply-frame .dictate-center svg, dialog.task-edit .outline-wrap .dictate-small svg, dialog.report .outline-wrap .dictate-small svg { width: 17px; height: 17px; }
+.reply-frame .dictate-center.listening, .reply-frame .dictate-center.listening:hover { background: #d93025; border-color: #d93025; color: #fff; }

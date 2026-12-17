@@ -6779,7 +6779,8 @@ const BASE_ROLES = {
 function baseColorsFor(theme, preset = presetOk(settings.colorPreset)) {
   const { C: cp, H: pickH } = okFromHex(preset ? presetBar(preset) : DEFAULT_BAR);
   const H = preset?.name === 'Green' && preset.lever === 'muted' && theme === 'dark' ? 117 : pickH;   // Green+Muted in Dark = today's olive
-  const T = preset ? COLOR_LEVERS[preset.lever].T : (cp < 0.02 ? 0 : 0.010 + 0.035 * Math.min(cp / 0.16, 1));
+  let T = preset ? COLOR_LEVERS[preset.lever].T : (cp < 0.02 ? 0 : 0.010 + 0.035 * Math.min(cp / 0.16, 1));
+  if (preset?.name === 'Blue' && preset.lever === 'muted' && theme === 'dark') T *= 1.4;   // bluer: ×1.2, then a bit more ×1.4 (Paul, 2026-12-17)
   const out = { '--panel': '#ffffff' };
   for (const [k, [L, f]] of Object.entries(BASE_ROLES[theme])) out[k] = okHex(L, T * f, H);
   return out;
