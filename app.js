@@ -6783,6 +6783,10 @@ function baseColorsFor(theme, preset = presetOk(settings.colorPreset)) {
   if (preset?.name === 'Blue' && preset.lever === 'muted' && theme === 'dark') T *= 1.4;   // bluer: ×1.2, then a bit more ×1.4 (Paul, 2026-12-17)
   const out = { '--panel': '#ffffff' };
   for (const [k, [L, f]] of Object.entries(BASE_ROLES[theme])) out[k] = okHex(L, T * f, H);
+  // The highlight (drag outline, drop line, header buttons that are on) in the chosen colour, as bright as the
+  // old olive #9fbf5a in Dark, darker in Light (Paul, 2026-12-17). No colour chosen = that olive.
+  out['--hi'] = !preset ? (theme === 'dark' ? '#9fbf5a' : '#5b8a2e')
+    : okHex(theme === 'dark' ? 0.76 : 0.55, preset.lever === 'bright' ? 0.14 : 0.09, H);
   return out;
 }
 function applyBaseColors(preset) {
