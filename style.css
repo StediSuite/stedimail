@@ -1787,3 +1787,37 @@ html.light .nav-demo .nav-main:hover:not(:disabled) { background: rgba(0, 0, 0, 
   .card:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible), :has(.card-label:placeholder-shown)) > .card-bar { z-index: 20; }
   .card:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible)) > .card-bar { z-index: 21 !important; }
 }
+/* ===== Dialogs, Compact Pro (Paul, 2026-12-17: "these changes were not made"; pop-up buttons to match) =====
+   Every dialog button 36px, 6px corners, 14px semibold words in sentence case; the main action filled blue. */
+.ask-buttons { align-items: center; gap: 8px; }
+.ask-buttons button, dialog.ask.ask-right .ask-buttons button {
+  height: 36px; min-height: 0; width: auto; min-width: 0; padding: 0 12px; border-radius: 6px;
+  font-size: 14px; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }
+dialog.ask.ask-right .ask-buttons button { min-width: 56px; }
+dialog.ask p { font-size: 15px; }
+dialog.ask.ask-right p { font-size: 16px; }
+/* New task / Task: every field the same 36px height, labels above */
+dialog.task-edit input:not([type="checkbox"]), dialog.task-edit select { height: 36px; min-height: 0; box-sizing: border-box; border-radius: 6px; }
+dialog.task-edit .open-linked { height: 36px; min-height: 0; }
+/* Dictation buttons: small and round, 28px, everywhere (Paul, 2026-12-17) */
+.dictate-small { width: 28px; height: 28px; border-width: 1.5px; border-radius: 50%; }
+.dictate-small svg { width: 17px; height: 17px; }
+.task-title-box .dictate-small, .compose-subject .dictate-small {
+  top: 50%; bottom: auto; right: 4px; width: 28px; height: 28px; aspect-ratio: auto; border-radius: 50%; transform: translateY(-50%); }
+.reply-tools .tool.mic-tool { border-radius: 50%; }
+/* The message's microphone: small, round and always showing, in the box's lower right (Paul, 2026-12-17) */
+.reply-frame .dictate-center { top: auto; left: auto; right: 8px; bottom: 8px; transform: none; width: 28px; min-height: 0; height: 28px;
+  border-width: 1.5px; z-index: 1; }
+.reply-frame .dictate-center svg { width: 17px; height: 17px; }
+/* New email: the message's mic at the far right, centred top to bottom (Paul, 2026-12-17) */
+.compose .reply-frame .dictate-center { top: 50%; bottom: auto; right: 4px; transform: translateY(-50%); }
+/* Settings: Demo videos at the top right, the bar's button style in a translucent red (Paul, 2026-12-17) */
+.settings-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.settings-head h2 { margin-right: auto; }
+.demo-videos-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 6px; box-sizing: border-box;
+  background: rgba(220, 60, 60, .22); border: 1px solid rgba(220, 60, 60, .5); color: var(--text); text-decoration: none;
+  font: 600 14px 'IBM Plex Sans', system-ui, sans-serif; white-space: nowrap; }
+.demo-videos-btn:hover { background: rgba(220, 60, 60, .34); border-color: rgba(220, 60, 60, .75); }
+.demo-videos-btn svg { width: 15px; height: 15px; fill: currentColor; }
+html.light .demo-videos-btn { background: rgba(220, 60, 60, .13); border-color: rgba(200, 50, 50, .45); }
+html.light .demo-videos-btn:hover { background: rgba(220, 60, 60, .22); border-color: rgba(200, 50, 50, .7); }

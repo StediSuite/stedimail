@@ -1634,7 +1634,7 @@ function renderSidebar() {
     ...shownFolders.map(folderRow),
     ...(state.navMore ? moreFolders.map(folderRow) : []),
     moreFolders.length ? navToggle(state.navMore, () => { state.navMore = !state.navMore; store.set('navMore', state.navMore); renderSidebar(); }) : null,
-    el('div', { class: 'nav-item nav-demo' }, [el('a', { class: 'nav-main', href: '/videos/', target: '_blank' }, [icon('play'), el('span', { class: 'nav-name' }, 'Demo videos')])]),
+    // Demo videos moved to the top right of Settings (Paul, 2026-12-17)
     (() => {
       const b = el('button', { class: 'nav-main' }, [icon('trash'), el('span', { class: 'nav-name' }, 'Guided Inbox Cleanup')]);
       b.addEventListener('click', openCleanup);
@@ -4808,8 +4808,8 @@ function dictationTools(editor) {
   if (!Recognition) return { toolbar: null, center: null, dismiss() {} };
   const label = 'Dictate (your browser sends your voice to its speech service)';
   const button = (cls) => el('button', { type: 'button', class: cls, title: label, 'aria-label': label, 'aria-pressed': 'false' }, icon('mic'));
-  const toolbar = button('tool'), center = button('dictate-center');
-  center.hidden = !!editor.innerText.trim();
+  const toolbar = button('tool mic-tool'), center = button('dictate-center');
+  // Always there now: small and round in the message's corner (Paul, 2026-12-17: "persistent").
   let rec = null, byVoice = false;
   const showListening = (on) => [toolbar, center].forEach((b) => {
     b.classList.toggle('listening', on);
@@ -4861,7 +4861,6 @@ function dictationTools(editor) {
     rec.onend = () => {
       rec = null;
       showListening(false);   // the big button stays, ready to go again (Paul, 2026-11-08)
-      if (typed) center.hidden = true;
       typed = false;
     };
     try {
@@ -4881,7 +4880,7 @@ function dictationTools(editor) {
   let typed = false;
   editor.addEventListener('input', (e) => {
     if (byVoice || !/^(insert(Text|Paragraph|LineBreak|FromPaste)|delete)/.test(e.inputType || '')) return;
-    if (rec) typed = true; else center.hidden = true;
+    if (rec) typed = true;
   });
   const dismiss = () => {};
   return { toolbar, center, dismiss };
@@ -6809,8 +6808,17 @@ function showColorPick() {
 }
 
 function openSettings() {
-  colorPick.preset = presetOk(settings.colorPreset);
-  colorPick.lever = colorPick.preset?.lever || store.get('colorLever', 'bright');
+  // Demo videos: top right of Settings, a translucent red button (Paul, 2026-12-17; was in the folder list)
+  const head = $('#settings h2');
+  if (head && !head.parentNode.classList.contains('settings-head')) {
+    const row = el('div', { class: 'settings-head' });
+    head.replaceWith(row);
+    row.append(head, el('a', { class: 'demo-videos-btn', href: '/videos/', target: '_blank' }, [icon('play'), 'Demo videos']));
+  }
+  // No colour chosen yet = the olive default, which in Dark is exactly Green + Muted: show it as that, so the
+  // Bright / Muted buttons work at once (Paul, 2026-12-17: Bright did nothing until Green was clicked).
+  colorPick.preset = presetOk(settings.colorPreset) || { name: 'Green', lever: 'muted' };
+  colorPick.lever = colorPick.preset.lever;
   showColorPick();
   $('#set-undosend').value = String(undoSendSeconds());
   $('#set-theme').value = document.documentElement.classList.contains('light') ? 'light' : 'dark';
@@ -6826,6 +6834,7 @@ function openSettings() {
   window.stediGmailChoice?.get().then((on) => { $('#set-gmail').checked = on; });
   $('#set-error').textContent = '';
   $('#settings').showModal();
+  if (document.activeElement?.classList.contains('demo-videos-btn')) document.activeElement.blur();   // no ring on opening
 }
 
 // Read and check the form; returns { error } or the new settings.
@@ -8366,9 +8375,9 @@ function openTaskDialog(opts = {}) {
   const save = el('button', { type: 'button', class: 'primary' }, editing ? 'Save' : 'Add task');
   // Adding: two buttons, so where it goes is always asked (Paul, 2026-11-08). It's always on the task board.
   // Each Add button is a stack, centred: "Save to:" on top, then where it goes (Paul, 2026-11-16).
-  const saveToLines = (...where) => boardButtonLines('Save on', ...where);
   // SAVE ON Task Board is always the default (blue) button: Enter and "Add task" use it (Paul, 2026-11-16).
-  const saveBoard = editing ? null : el('button', { type: 'button', class: 'save-to primary' }, saveToLines('Task Board'));
+  // Compact Pro (Paul, 2026-12-17): plain words, "Save task" the one blue button.
+  const saveBoard = editing ? null : el('button', { type: 'button', class: 'primary' }, 'Save task');
   const saveDefault = () => (saveBoard && !saveBoard.hidden ? saveBoard : save).click();
   let boardOnly = false;
   saveBoard?.addEventListener('click', () => { boardOnly = true; save.click(); boardOnly = false; });
@@ -8396,7 +8405,9 @@ function openTaskDialog(opts = {}) {
     editing ? el('div', { class: 'field' }, [el('span', {}, 'Start (for the Timeline)'), start]) : null,
     inMailRow,
     msg,
-    el('div', { class: 'ask-buttons' }, [del, el('div', { class: 'spacer' }), cancel, saveBoard, save]),
+    // New task: Cancel far left, away from Save (Compact Pro, Paul, 2026-12-17)
+    editing ? el('div', { class: 'ask-buttons' }, [del, el('div', { class: 'spacer' }), cancel, save])
+      : el('div', { class: 'ask-buttons' }, [cancel, el('div', { class: 'spacer' }), save, saveBoard]),
   ]);
   const finish = () => { dlg.close(); dlg.remove(); };
   cancel.addEventListener('click', finish);
@@ -8472,9 +8483,8 @@ function openTaskDialog(opts = {}) {
     if (editing) { inMailRow.hidden = !mail; return; }
     inMailRow.hidden = true;   // the two Add buttons say it instead
     saveBoard.hidden = !mail;
-    save.classList.add('save-to');
     save.classList.toggle('primary', !mail);   // with two buttons, Task Board only is the blue one
-    save.replaceChildren(...(mail ? saveToLines('Task Board', '+', 'Mail Board') : saveToLines('Task Board')));
+    save.textContent = mail ? 'Save + add to Mail board' : 'Save task';
     if (mail) inMailBox.checked = true;
   };
   project?.addEventListener('change', syncMailRow);
@@ -8526,8 +8536,9 @@ async function askDeleteTask(id) {
   const choice = await askChoice(`Delete “${t.title}”?`, [
     ['cancel', 'Cancel'],
     // laid out like the New task buttons (Paul, 2026-11-16)
-    ...(inMail ? [['mail', boardButtonLines('Delete from', 'Mail Board'), 'save-to delete-from']] : []),
-    ['all', inMail ? boardButtonLines('Delete from', 'Task Board', '+', 'Mail Board') : boardButtonLines('Delete from', 'Task Board'), 'save-to delete-from danger'],
+    // plain words, like the New task buttons (Compact Pro, Paul, 2026-12-17)
+    ...(inMail ? [['mail', 'Delete from Mail board', '']] : []),
+    ['all', inMail ? 'Delete from Task board + Mail board' : 'Delete from Task board', 'danger'],
   ]);   // the red one (everywhere the task is) is the default Enter presses (Paul, 2026-11-16)
   if (choice === 'all') deleteTask(id);
   else if (choice === 'mail') {
