@@ -6713,13 +6713,13 @@ function columnRow(name, orig, isInbox) {
 // already installed keep working: same label format as snoozeName()/snoozeDue().
 
 const DEFAULT_BAR = '#373a2b';
-const TITLE_BAR = '#20201d';   // Compact Pro's grey title bar, made slightly warmer so it doesn't clash (Paul, 2026-12-17; was #1f2328, then #232320; 5% darker 12-17)
+const TITLE_BAR = '#1a1e22';   // Compact Pro's grey title bar, made slightly warmer so it doesn't clash (Paul, 2026-12-17; was #1f2328, then #232320; 5% darker 12-17, then 5% more black: #20201d → #1e1e1c, then 5% cooler four times: red ×0.95, blue ×1.05 each)
 
 // Color the top bar and column headers (and the window's title bar on Windows/Mac via theme-color),
 // with light or dark text so it stays readable.
 // 5 colours and a Bright / Muted lever (Paul, 2026-12-17, test 0.1.50). A colour is a hue; the lever sets how
 // strong the tint is (T) and the title bar. Same lightness per role as the free chooser.
-const COLOR_PRESETS = { Blue: 258, Green: 145, Red: 25, Yellow: 90, Purple: 305 };
+const COLOR_PRESETS = { Blue: 258, Green: 145, Red: 12, Yellow: 90, Purple: 305 };   // Red 25 → 12: 25 read as brown in Dark (Paul, 2026-12-17)
 const COLOR_LEVERS = { bright: { T: 0.045, bar: [0.50, 0.14], swatch: [0.50, 0.14] }, muted: { T: 0.015, bar: [0.36, 0.035], swatch: [0.60, 0.075] } };   // swatch = the button colour only: Muted's bar colour was too dark to tell apart (Paul, 2026-12-17)
 function presetOk(p) { return p && COLOR_PRESETS[p.name] !== undefined && COLOR_LEVERS[p.lever] ? p : null; }
 function presetBar(p) { return okHex(...COLOR_LEVERS[p.lever].bar, COLOR_PRESETS[p.name]); }

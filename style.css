@@ -1821,3 +1821,16 @@ dialog.task-edit .open-linked { height: 36px; min-height: 0; }
 .demo-videos-btn svg { width: 15px; height: 15px; fill: currentColor; }
 html.light .demo-videos-btn { background: rgba(220, 60, 60, .13); border-color: rgba(200, 50, 50, .45); }
 html.light .demo-videos-btn:hover { background: rgba(220, 60, 60, .22); border-color: rgba(200, 50, 50, .7); }
+/* Column width handles (Paul, 2026-12-17: "crooked"): exactly fill Compact Pro's 10px gap beside the 43px
+   header, the blue grip centred in it, top to bottom and side to side. */
+.col-resize { top: -1px; width: 10px; height: 45px; border-radius: 4px; }
+.col-resize.left { left: -11px; }
+.col-resize.right { right: -11px; }
+.col-resize::after { top: 50%; bottom: auto; height: 22px; transform: translateY(-50%); left: calc(50% - 2px); }
+/* Hovering a column shows the handles on BOTH its sides: the gap on its left belongs to the column before,
+   so the last column showed none (Paul, 2026-12-17). */
+.column:has(+ .column:hover) .col-resize.right { opacity: .8; }
+/* Read cards' text in Dark: 5% brighter (Paul, 2026-12-17) */
+html:not(.light) .card:not(.unread):not(.task-card) .people,
+html:not(.light) .card:not(.unread):not(.task-card) .subj { color: oklch(from color-mix(in srgb, var(--text) 50%, var(--muted)) calc(l * 1.05) c h); }
+html:not(.light) .card:not(.unread):not(.task-card) .body { color: oklch(from color-mix(in srgb, var(--text) 35%, var(--muted)) calc(l * 1.05) c h); }
