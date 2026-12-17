@@ -134,8 +134,17 @@
       </select>
     </div>
     <div class="field">
-      <span>Title bar color</span>
-      <div class="color-row"><input type="color" id="set-barcolor" aria-label="Title bar color"><button type="button" id="set-barcolor-reset">Default</button></div>
+      <span>Colour</span>
+      <div class="preset-row" id="set-presets">
+        <button type="button" class="preset" data-name="Blue" aria-label="Blue"></button>
+        <button type="button" class="preset" data-name="Green" aria-label="Green"></button>
+        <button type="button" class="preset" data-name="Red" aria-label="Red"></button>
+        <button type="button" class="preset" data-name="Yellow" aria-label="Yellow"></button>
+        <button type="button" class="preset" data-name="Purple" aria-label="Purple"></button>
+      </div>
+      <div class="lever" id="set-lever" role="group" aria-label="Colour strength">
+        <button type="button" data-lever="bright">Bright</button><button type="button" data-lever="muted">Muted</button>
+      </div>
     </div>
     <label>Google OAuth Client ID
       <input id="set-client" autocomplete="off">

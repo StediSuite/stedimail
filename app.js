@@ -49,6 +49,12 @@ const COLORS = [
   { name: 'Purple', bg: '#a479e2' },
   { name: 'Pink', bg: '#f691b3' },
 ];
+// Shown 10% less vivid than Gmail's colour (Paul, 2026-12-17); Gmail still gets its own palette value (c.bg).
+const cardShades = new Map();
+function cardShade(hex) {
+  if (!cardShades.has(hex)) { const { L, C, H } = okFromHex(hex); cardShades.set(hex, okHex(L, C * 0.9, H)); }
+  return cardShades.get(hex);
+}
 const REFRESH_MS = 2 * 60 * 1000;
 const WATCH_MS = 15 * 1000;
 const RENEW_BEFORE_MS = 5 * 60 * 1000;
@@ -63,7 +69,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // the same browser starts fresh and nothing of the first person's reaches their Gmail. Only these two are
 // for the browser as a whole: 'email' is whoever signed in last.
 const BROWSER_KEYS = new Set(['clientId', 'email']);
-const SETUP_KEYS = new Set(['allTaskSorts', 'barColor', 'cleanupNever', 'collapsedCols', 'columnLabels', 'columns',
+const SETUP_KEYS = new Set(['allTaskSorts', 'barColor', 'colorPreset', 'cleanupNever', 'collapsedCols', 'columnLabels', 'columns',
   'colWidth', 'ganttDayW', 'gtasksAsked', 'gtasksLink', 'hiddenFolders', 'inboxName', 'labelsMore', 'navMore',
   'nestCollapsed', 'newMailCols', 'newMailNests', 'readerWidth', 'readerWidthBefore', 'recentSearches', 'sidebar', 'sidebarWidth',
   'sigDesign', 'sigLocalFonts', 'sigShade', 'sortRanges', 'sorts', 'stediTaskLink', 'taskProject', 'taskView',
@@ -117,6 +123,7 @@ const settings = {
   collapsedCols: store.get('collapsedCols', []), // names of columns minimized to a vertical strip
   readerWidth: store.get('readerWidth', null),
   sidebarWidth: store.get('sidebarWidth', null),   // px of the folder list on the left; null = normal (236)
+  colorPreset: store.get('colorPreset', null),   // { name, lever } from the 5 colours; null = the free chooser
   barColor: store.get('barColor', null),   // title bar color (#rrggbb); null = default olive   // px for the opened-email panel; null = normal (760)
 };
 
@@ -1623,6 +1630,7 @@ function renderSidebar() {
   add.addEventListener('click', () => createLabel(''));
 
   nav.replaceChildren(...[ // null = a toggle that isn't needed; replaceChildren would print it as "null"
+    $('#status'),   // "Updated …" at the top of the folder list, under the title bar (Paul, 2026-12-17)
     ...shownFolders.map(folderRow),
     ...(state.navMore ? moreFolders.map(folderRow) : []),
     moreFolders.length ? navToggle(state.navMore, () => { state.navMore = !state.navMore; store.set('navMore', state.navMore); renderSidebar(); }) : null,
@@ -1663,7 +1671,7 @@ function openMenu(anchor, items) {
       for (const c of [...COLORS, null]) {
         const b = el('button', {
           class: 'swatch' + (c ? '' : ' none') + (c && c.bg === it.current ? ' current' : ''),
-          title: c ? c.name : 'No color', 'aria-label': c ? c.name : 'No color', style: c ? `--swatch:${c.bg}` : null,
+          title: c ? c.name : 'No color', 'aria-label': c ? c.name : 'No color', style: c ? `--swatch:${cardShade(c.bg)}` : null,
         }, c ? null : '✕');
         b.addEventListener('click', pick(() => it.run(c)));
         row.append(b);
@@ -2378,7 +2386,7 @@ function openColorPicker(anchor, id, onPick = (color) => setColor(id, color)) {
   const swatch = (label, color, extra) => {
     const b = el('button', {
       class: 'swatch' + (extra || '') + (color && color === current ? ' current' : ''),
-      title: label, 'aria-label': label, style: color ? `--swatch:${color.bg}` : null,
+      title: label, 'aria-label': label, style: color ? `--swatch:${cardShade(color.bg)}` : null,
     }, color ? null : '✕');
     b.addEventListener('click', (e) => { e.stopPropagation(); closeColorPicker(); onPick(color); });
     return b;
@@ -3758,7 +3766,7 @@ function renderCard(t, colIdx) {
       + (colIdx >= 0 && state.nestKids.has(t.id) ? ' has-nest' : '')
       + (colIdx >= 0 && NEST_COLLAPSED[t.id] && store.get('newMailNests', []).includes(t.id) ? ' new-mail' : ''),
     hidden: colIdx >= 0 && NEST_COLLAPSED[state.nestOf.get(t.id)] ? '' : null,
-    style: color ? `--card-color:${color.bg}` : null,
+    style: color ? `--card-color:${cardShade(color.bg)}` : null,
     tabindex: '0', draggable: 'true', 'data-id': t.id, 'data-col': colIdx,
     // A button to accessibility, with a name: so Stediclick's sticky buttons and magnet see each card
     // (plain <article>s weren't reported at all), and screen readers say what it is.
@@ -3768,7 +3776,9 @@ function renderCard(t, colIdx) {
       checkbox('Select', state.selected.has(t.id), () => toggleSelect(t.id)),
       // A starred email: a yellow star just right of the sender (Paul, 2026-11-19).
       el('span', { class: 'people-wrap' }, [el('span', { class: 'people' }, t.people),
-        t.labels?.has('STARRED') ? el('span', { class: 'card-star', title: 'Starred', role: 'img', 'aria-label': 'Starred' }, icon('starOn')) : null]),
+        t.labels?.has('STARRED') ? el('span', { class: 'card-star', title: 'Starred', role: 'img', 'aria-label': 'Starred' }, icon('starOn')) : null,
+        // Attachments: the paperclip and count just right of the sender, not on a line of their own (Paul, 2026-12-17)
+        t.attachments ? el('span', { class: 'clip', title: `${t.attachments} attachment${t.attachments === 1 ? '' : 's'}` }, [icon('clip'), String(t.attachments)]) : null]),
       t.count > 1 ? el('span', { class: 'num' }, String(t.count)) : null,
       where,
       // The date a card sorts by, so the column reads in order; a returned email says when it was sent on hover.
@@ -3779,9 +3789,11 @@ function renderCard(t, colIdx) {
       el('span', { class: 'subj' }, t.subject),
       t.snippet ? ' - ' + t.snippet : '',
     ]),
-    t.attachments ? el('div', { class: 'clip' }, [icon('clip'), String(t.attachments)]) : null,
     snoozedLabelOf(t) ? el('div', { class: 'snoozed' }, [icon('clock'), 'Back ' + whenLabel(snoozedLabelOf(t).due)]) : null,
     // Bottom row, left: the card's label; the hover buttons pop up to its right (Paul, 2026-11-16)
+    // Label and buttons in one bar: with a mouse it fades in on the card's bottom edge (Paul, 2026-12-17);
+    // elsewhere the bar is display: contents, so the two lay out as before.
+    el('div', { class: 'card-bar' }, [
     el('span', { class: 'label-cell' }, [
       cardLabelField(t, () => card),
       el('span', { class: 'card-label-link', 'aria-hidden': 'true' }, 'Label'),   // the empty field's word, drawn as a link
@@ -3796,10 +3808,18 @@ function renderCard(t, colIdx) {
       iconButton('Mark as unread', 'unread', () => forSelection(t.id, 'unread', () => { if (!t.unread) toggleRead(t.id); })),
       iconButton('Snooze', 'clock', (b) => openSnoozeMenu(b, t.id)),
     ]),
+    ]),
     // Along the bottom of the card, like the "earlier messages" bar in an open email (Paul, 2026-11-17)
     colIdx >= 0 && state.nestKids.has(t.id) ? nestToggle(t.id) : null,
   ]);
   card.addEventListener('pointerenter', () => peekCardActions(card));
+  // The card's control bar fades out when the mouse leaves, a little slower than it fades in (Paul, 2026-12-17):
+  // .bar-leaving keeps it on screen for the fade.
+  card.addEventListener('pointerleave', () => {
+    card.classList.add('bar-leaving'); clearTimeout(card._barOut);
+    card._barOut = setTimeout(() => card.classList.remove('bar-leaving'), 320);
+  });
+  card.addEventListener('pointerenter', () => { clearTimeout(card._barOut); card.classList.remove('bar-leaving'); });
   card.addEventListener('dragover', (e) => {
     const target = nestTargetFor(card, t, colIdx, e);
     if (!target) { if (nestHover.id) clearNestTarget(); return; }
@@ -6694,23 +6714,104 @@ function columnRow(name, orig, isInbox) {
 // already installed keep working: same label format as snoozeName()/snoozeDue().
 
 const DEFAULT_BAR = '#373a2b';
+const TITLE_BAR = '#20201d';   // Compact Pro's grey title bar, made slightly warmer so it doesn't clash (Paul, 2026-12-17; was #1f2328, then #232320; 5% darker 12-17)
 
 // Color the top bar and column headers (and the window's title bar on Windows/Mac via theme-color),
 // with light or dark text so it stays readable.
-function applyBarColor(hex) {
-  const c = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex : DEFAULT_BAR;
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255)
-    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  const light = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.35;     // bright color: dark text
+// 5 colours and a Bright / Muted lever (Paul, 2026-12-17, test 0.1.50). A colour is a hue; the lever sets how
+// strong the tint is (T) and the title bar. Same lightness per role as the free chooser.
+const COLOR_PRESETS = { Blue: 258, Green: 145, Red: 25, Yellow: 90, Purple: 305 };
+const COLOR_LEVERS = { bright: { T: 0.045, bar: [0.50, 0.14], swatch: [0.50, 0.14] }, muted: { T: 0.015, bar: [0.36, 0.035], swatch: [0.60, 0.075] } };   // swatch = the button colour only: Muted's bar colour was too dark to tell apart (Paul, 2026-12-17)
+function presetOk(p) { return p && COLOR_PRESETS[p.name] !== undefined && COLOR_LEVERS[p.lever] ? p : null; }
+function presetBar(p) { return okHex(...COLOR_LEVERS[p.lever].bar, COLOR_PRESETS[p.name]); }
+
+function applyBarColor(hex, preset = settings.colorPreset) {
+  // The title bar is always Compact Pro's grey, in light and dark (Paul, 2026-12-17); the colour and lever only
+  // tint the rest. None chosen yet = the olive default's tint. An old saved barColor is ignored.
+  preset = presetOk(preset);
   const root = document.documentElement.style;
-  root.setProperty('--bar-bg', c);
-  root.setProperty('--bar-text', light ? '#1b1d21' : '#eef0e4');
-  root.setProperty('--bar-muted', light ? '#3f444c' : '#c3c7b2');
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', c);
+  root.setProperty('--bar-bg', TITLE_BAR);
+  root.setProperty('--bar-text', '#f2f4f7');
+  root.setProperty('--bar-muted', '#b9c0c9');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', TITLE_BAR);
+  applyBaseColors(preset);
+}
+
+// Base color (Paul, 2026-12-17, test 0.1.50): the title bar color also tints the sidebar, columns, background,
+// lines, cards and the selected folder, in light and dark alike. In OKLCH the pick gives only the hue and, through
+// its strength, how strong the tint is (T); its lightness is ignored, as every role has its own fixed lightness.
+// T = 0.010 + 0.035 x min(pick chroma / 0.16, 1), at most 0.045; under 0.02 counts as grey (T = 0).
+// A hue the screen can't show at that strength gets just enough less.
+function okFromHex(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+  return { L: 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, C: Math.hypot(A, B), H: (Math.atan2(B, A) * 180 / Math.PI + 360) % 360 };
+}
+function okToRgb(L, C, H) {
+  const a = C * Math.cos(H * Math.PI / 180), b = C * Math.sin(H * Math.PI / 180);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s];
+}
+function okHex(L, C, H) {
+  let rgb = okToRgb(L, C, H);
+  while (C > 0 && rgb.some((v) => v < -1e-4 || v > 1 + 1e-4)) { C = Math.max(0, C - 0.001); rgb = okToRgb(L, C, H); }
+  return '#' + rgb.map((v) => {
+    v = Math.min(1, Math.max(0, v));
+    return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0');
+  }).join('');
+}
+const BASE_ROLES = {
+  light: { '--bg': [0.955, 0.5], '--col': [0.92, 1], '--side': [0.92, 1], '--border': [0.85, 1.2], '--drop': [0.86, 2], '--hover': [0.89, 1.5] },
+  dark: { '--bg': [0.22, 0.6], '--col': [0.28, 1], '--side': [0.28, 1], '--border': [0.36, 1.1], '--panel': [0.32, 0.6], '--drop': [0.40, 2], '--hover': [0.34, 1.5],
+    // Unread cards: as far below the column as read cards (--panel) are above it (Paul, 2026-12-17)
+    '--card-new': [0.2675, 1],   // then 2% darker (12-17)   // half a step lighter: 0.24 → 0.26, then 5% lighter → 0.273 (Paul, 2026-12-17)
+    '--card-read': [0.3101, 0.6] },   // then 2% lighter (12-17)   // read cards: --panel's 0.32, 5% darker (Paul, 2026-12-17)
+};
+// The colours of one theme ('light' / 'dark') for a colour choice (preset or null = olive default).
+function baseColorsFor(theme, preset = presetOk(settings.colorPreset)) {
+  const { C: cp, H: pickH } = okFromHex(preset ? presetBar(preset) : DEFAULT_BAR);
+  const H = preset?.name === 'Green' && preset.lever === 'muted' && theme === 'dark' ? 117 : pickH;   // Green+Muted in Dark = today's olive
+  const T = preset ? COLOR_LEVERS[preset.lever].T : (cp < 0.02 ? 0 : 0.010 + 0.035 * Math.min(cp / 0.16, 1));
+  const out = { '--panel': '#ffffff' };
+  for (const [k, [L, f]] of Object.entries(BASE_ROLES[theme])) out[k] = okHex(L, T * f, H);
+  return out;
+}
+function applyBaseColors(preset) {
+  const root = document.documentElement.style;
+  const theme = document.documentElement.classList.contains('light') ? 'light' : 'dark';
+  for (const [k, v] of Object.entries(baseColorsFor(theme, preset))) root.setProperty(k, v);
+}
+// StediNote (Notes page) uses the saved choice too (Paul, 2026-12-17): both themes go to chrome.storage, and
+// StediNote picks the one matching Keep's own theme.
+function shareColors() {
+  const st = extStorage();
+  if (!st) return;
+  const pack = (theme) => { const c = baseColorsFor(theme); return { page: c['--bg'], side: c['--side'], card: c['--panel'], line: c['--border'] }; };
+  st.local.set({ stediColors: { light: pack('light'), dark: pack('dark') } }).catch(() => {});
+}
+
+const colorPick = { preset: null, lever: 'bright' };   // what Settings shows until Save
+function showColorPick() {
+  for (const b of $('#set-presets').querySelectorAll('button[data-name]')) {
+    b.style.background = okHex(...COLOR_LEVERS[colorPick.lever].swatch, COLOR_PRESETS[b.dataset.name]);
+    b.setAttribute('aria-pressed', String(colorPick.preset?.name === b.dataset.name));
+  }
+  for (const b of $('#set-lever').querySelectorAll('button[data-lever]')) b.setAttribute('aria-pressed', String(colorPick.lever === b.dataset.lever));
 }
 
 function openSettings() {
-  $('#set-barcolor').value = settings.barColor || DEFAULT_BAR;
+  colorPick.preset = presetOk(settings.colorPreset);
+  colorPick.lever = colorPick.preset?.lever || store.get('colorLever', 'bright');
+  showColorPick();
   $('#set-undosend').value = String(undoSendSeconds());
   $('#set-theme').value = document.documentElement.classList.contains('light') ? 'light' : 'dark';
   $('#set-columns').replaceChildren(
@@ -9122,13 +9223,16 @@ function wireUi() {
       });
       return;
     }
-    settings.barColor = $('#set-barcolor').value.toLowerCase() === DEFAULT_BAR ? null : $('#set-barcolor').value;
-    store.set('barColor', settings.barColor);
+    settings.colorPreset = colorPick.preset;
+    store.set('colorPreset', settings.colorPreset);
+    store.set('colorLever', colorPick.lever);
+    shareColors();
     store.set('undoSend', Number($('#set-undosend').value));
     // Background: one choice for this browser, whoever is signed in (theme.js reads it before the page draws).
     try { localStorage.setItem('stedimail-theme', $('#set-theme').value); } catch {}
     setupChanged();
     document.documentElement.classList.toggle('light', $('#set-theme').value === 'light');
+    applyBarColor(settings.barColor);   // the base colors differ for light and dark
     store.set('stediTaskLink', $('#set-steditask').checked);
     window.stediGmailChoice?.set($('#set-gmail').checked);
     const gWas = gtasksOn();
@@ -9140,9 +9244,27 @@ function wireUi() {
     applySettings(result);
   });
   // The color previews live; Cancel (or Esc) puts the saved one back.
-  $('#set-barcolor').addEventListener('input', () => applyBarColor($('#set-barcolor').value));
-  $('#set-barcolor-reset').addEventListener('click', () => { $('#set-barcolor').value = DEFAULT_BAR; applyBarColor(DEFAULT_BAR); });
-  $('#settings').addEventListener('close', () => applyBarColor(settings.barColor));
+  // The 5 colours and the lever preview live.
+  const pickPreset = () => { if (!colorPick.preset) return; applyBarColor(null, colorPick.preset); showColorPick(); };
+  $('#set-presets').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-name]'); if (!b) return;
+    colorPick.preset = { name: b.dataset.name, lever: colorPick.lever }; pickPreset();
+  });
+  $('#set-lever').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-lever]'); if (!b) return;
+    colorPick.lever = b.dataset.lever;
+    if (colorPick.preset) { colorPick.preset = { ...colorPick.preset, lever: colorPick.lever }; pickPreset(); } else showColorPick();
+  });
+  // Background (Dark / Light) previews live as well (Paul, 2026-12-17); closing puts back whatever is saved.
+  $('#set-theme').addEventListener('change', () => {
+    document.documentElement.classList.toggle('light', $('#set-theme').value === 'light');
+    applyBarColor(null, colorPick.preset);
+  });
+  $('#settings').addEventListener('close', () => {
+    let saved = null; try { saved = localStorage.getItem('stedimail-theme'); } catch {}
+    document.documentElement.classList.toggle('light', saved === 'light');
+    applyBarColor(settings.barColor);
+  });
   // A click outside the Settings window closes it, like Cancel (Paul, 2026-11-18). Only a press that starts
   // outside counts, so dragging out of a text box while selecting doesn't close it.
   $('#settings').addEventListener('pointerdown', (e) => {
@@ -10137,6 +10259,7 @@ async function boot() {
   if (!settings.clientId) { show('setup'); return; }
   try { await waitForGis(); } catch (e) { toast(e.message); return; }
   applyBarColor(settings.barColor);
+  shareColors();
   initAuth();
   drawSaved();   // the saved board at once, while the sign-in is checked (Paul, 2026-12-02)
   if (restoreToken()) start(); else show('signin');

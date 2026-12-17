@@ -48,11 +48,11 @@ a { color: var(--accent); }
 .bar h1 { padding-block: .695rem; }
 .bar .status { color: var(--bar-muted); }
 .bar button {
-  background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.22); color: var(--bar-text);
+  background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.3); color: var(--bar-text);
 }
-.bar button:hover:not(:disabled) { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.45); }
+.bar button:hover:not(:disabled) { background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.53); }
 .bar .search-box input {
-  background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.22); color: var(--bar-text);
+  background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.3); color: var(--bar-text);
 }
 .bar .search-box input::placeholder { color: var(--bar-muted); }
 .bar :focus-visible { outline-color: #d9e8a6; }
@@ -85,10 +85,10 @@ a { color: var(--accent); }
 
 .sidebar {
   flex: 0 0 var(--side-w, 236px); overflow-y: auto; padding: .6rem .5rem .6rem 0;
-  background: var(--panel); border-right: 1px solid var(--border);
+  background: var(--side, var(--panel)); border-right: 1px solid var(--border);
 }
 .nav-item { display: flex; align-items: center; border-radius: 0 18px 18px 0; }
-.nav-item:hover { background: var(--col); }
+.nav-item:hover { background: var(--hover, var(--col)); }
 .nav-item.active { background: var(--drop); }
 .nav-main, .nav-toggle {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: .85rem; min-height: 34px;
@@ -543,6 +543,14 @@ body.reader-resizing, body.reader-resizing * { cursor: ew-resize !important; use
 /* Title bar color (Settings): top bar and column headers. Text color is set to match (light or dark). */
 :root { --bar-bg: #373a2b; --bar-text: #eef0e4; --bar-muted: #c3c7b2; }
 .color-row { display: flex; align-items: center; gap: .6rem; }
+/* The 5 colours: round, spaced apart; the chosen one ringed. The lever: two halves of one bar. */
+.preset-row { display: flex; gap: 1.2rem; align-items: center; }
+.preset-row .preset { width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid rgba(127,127,127,.45); }
+.preset-row .preset[aria-pressed="true"] { outline: 3px solid var(--text); outline-offset: 3px; }
+.lever { margin-top: 14px; display: inline-flex; align-self: flex-start; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.lever button { border: 0; border-radius: 0; min-width: 6.5rem; background: var(--panel); }
+.lever button + button { border-left: 1px solid var(--border); }
+.lever button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); font-weight: 600; }
 .color-row input[type="color"] { width: 64px; height: 40px; padding: 2px 4px; cursor: pointer; }
 
 /* The email (and new message) window's title bar uses the title bar color as well. */
@@ -1417,7 +1425,7 @@ dialog.sig-designer .sig-textbar > .sig-align::before { content: ''; position: a
 .bar #btn-tasks { margin-right: 0; }
 .bar #btn-settings { margin-left: 10px; }
 .bar #btn-undo:disabled { opacity: 1; cursor: pointer; }
-.bar #btn-undo:disabled:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.45); }
+.bar #btn-undo:disabled:hover { background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.53); }
 /* Refresh / Compose / Download (and Board / Timeline in Tasks) start 17px further right, level with
    StediNote's Refresh / Take note (Paul, 2026-12-02). */
 @media (min-width: 641px) { .bar h1 { margin-right: calc(.895rem + 17px); } }
@@ -1430,12 +1438,12 @@ dialog.sig-designer .sig-textbar > .sig-align::before { content: ''; position: a
 /* App switch (Paul, 2026-12-02): one button in two halves, naming the two Stedi apps you are not in:
    Tasks | Notes in mail, Mail | Notes in Tasks. No divider; each half lights on hover. */
 .bar .app-switch { display: inline-flex; flex: none; height: 38px; box-sizing: border-box; border-radius: 8px; overflow: hidden;
-  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.22); }
-.bar .app-switch:hover { border-color: rgba(255,255,255,.45); }
+  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); }
+.bar .app-switch:hover { border-color: rgba(255,255,255,.53); }
 .bar .app-switch:not(:has(> button:not([hidden]))) { display: none; }
 .bar .app-switch button, .bar .app-switch #btn-tasks, .bar .app-switch #btn-tasks[aria-pressed="true"] { width: auto; height: 36px; min-height: 0; margin: 0;
   padding: 0 14.4px; border: 0; border-radius: 0; background: transparent; color: var(--bar-text, #eef0e4); font-weight: 600; display: inline-grid; place-items: center; }
-.bar .app-switch button:hover:not(:disabled) { background: rgba(255,255,255,.16); }
+.bar .app-switch button:hover:not(:disabled) { background: rgba(255,255,255,.24); }
 .bar .app-switch button[hidden] { display: none; }
 .bar .app-switch #btn-tasks { font-size: 1rem; line-height: 1.4; }   /* same size as Notes */
 
@@ -1447,9 +1455,9 @@ body:has(#bulk:not([hidden])) .board { padding-top: calc(1rem + var(--bulk-room,
 .bar .app-switch:hover { border-color: transparent; }
 .bar .app-switch button, .bar .app-switch #btn-tasks, .bar .app-switch #btn-tasks[aria-pressed="true"] {
   height: 32px; padding: 0 .85rem; border-radius: 999px; font-size: .9rem; font-weight: 600; line-height: 1;
-  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.22); box-sizing: border-box; }
+  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); box-sizing: border-box; }
 .bar .app-switch button:hover:not(:disabled),
-.bar .app-switch #btn-tasks:hover:not(:disabled) { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.45); }   /* #btn-tasks by id: its own rule above outranked :hover, so Mail in Tasks didn't light (Paul, 2026-12-07) */
+.bar .app-switch #btn-tasks:hover:not(:disabled) { background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.53); }   /* #btn-tasks by id: its own rule above outranked :hover, so Mail in Tasks didn't light (Paul, 2026-12-07) */
 
 .task-finish .undo-mini { width: 17px; height: 17px; display: block; }
 /* Narrower windows (Paul, 2026-12-02: the search box was squeezed to a sliver at ~1230px): the search box
@@ -1525,3 +1533,257 @@ body.reader-pop #reader-resize { display: none; }
 .side-resize:hover::after, .side-resize:focus-visible::after, body.side-resizing .side-resize::after { opacity: .8; }
 .sidebar[hidden] + .side-resize { display: none; }
 body.side-resizing, body.side-resizing * { cursor: ew-resize !important; user-select: none; }
+
+
+/* ===== Compact Pro (Paul, 2026-12-17; the "4 · Compact Pro" mockups) =====
+   IBM Plex Sans 14 / 12.5, 36px controls, 18px checkboxes, 208px folder list, 268px columns, 8px cards.
+   The app's sizes are mostly rem, so 14px at the root shrinks them all; px sizes are set again below. */
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 100 700; font-display: swap;
+  src: url(fonts/ibm-plex-sans-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 100 700; font-display: swap;
+  src: url(fonts/ibm-plex-sans-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+html { font-size: 14px; }
+body { font: 14px/1.35 'IBM Plex Sans', system-ui, -apple-system, "Segoe UI", sans-serif; }
+button { min-height: 36px; border-radius: 6px; padding: .4rem .85rem; }
+input, textarea { border-radius: 6px; }
+input[type="checkbox"] { width: 18px; height: 18px; }
+/* Title bar: 64px, 16px sides, 36px square buttons */
+.bar { min-height: 64px; padding: 0 16px; gap: 8px; }
+.bar .bar-side { gap: 8px; }
+.bar #btn-refresh, .bar #btn-downloads, .bar #btn-settings, .bar #btn-undo, .bar #btn-redo, .bar .menu-btn { width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 6px; }
+.bar .app-switch #btn-tasks, .bar .app-switch button { height: 36px; border-radius: 6px; }
+.search-box input { height: 36px; border-radius: 6px; padding: 0 14px; }
+/* Search box: a touch lighter than the bar in Light, a touch darker in Dark (Paul, 2026-12-17) */
+html.light .bar .search-box input { background: rgba(255,255,255,.12); }
+html:not(.light) .bar .search-box input { background: rgba(0,0,0,.28); border-color: rgba(255,255,255,.16); }
+/* Folder list: 208px, 10px inside, 32px rows as small rounded boxes */
+.sidebar { flex-basis: var(--side-w, 208px); padding: 10px; }
+.nav-item, .nav-toggle { border-radius: 5px; }
+.nav-main, .nav-toggle { min-height: 32px; gap: 12px; padding: 0 12px; font-size: 14px; }
+.nav-main svg { width: 17px; height: 17px; }
+.nav-main .n { font-size: 12.5px; }
+.nav-demo { margin: 10px 0 0; border-radius: 6px; }
+.nav-demo .nav-main { min-height: 36px; border-radius: 6px; }
+.nav-cleanup { margin-top: 6px; }
+.nav-head { padding: 10px 6px 6px 12px; }
+/* "Updated …": first thing in the folder list, under the title bar */
+.sidebar > #status { display: block; padding: 2px 12px 8px; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sidebar > #status:empty { display: none; }
+/* Board, columns, cards */
+.board { gap: 10px; padding: 10px; }
+.column { flex: 1 0 268px; max-width: 380px; border-radius: 8px; border: 1px solid var(--border); }
+.column.drop { border-color: var(--accent); }
+.column h2 { font-size: 15px; padding: 0 12px; gap: 10px; border-radius: 7px 7px 0 0; margin-bottom: 0; }
+.column h2 .icon-btn { width: 32px; min-height: 32px; height: 32px; font-size: 1.1rem; border-radius: 5px; }
+.column h2 .icon-btn svg { width: 20px; height: 20px; }
+.cards { padding: 10px; gap: 10px; }
+.card { border-radius: 8px; padding: 12px; }
+.task-ph { border-radius: 8px; }
+.add-btn { width: 44px; min-height: 44px; border-radius: 8px; }
+/* Every app's title bar the same (Paul, 2026-12-17): all controls 36px tall with 6px corners, in Mail and Tasks
+   alike (StediNote's bar matches these in its own content.css). */
+.bar #btn-compose, .bar .report-btn { height: 36px; min-height: 0; padding: 0 12px; }
+.bar .app-switch button, .bar .app-switch #btn-tasks, .bar .app-switch #btn-tasks[aria-pressed="true"] {
+  height: 36px; border-radius: 6px; padding: 0 12px; font-size: 14px; }
+.task-views button { height: 36px; min-height: 0; border-radius: 6px; padding: 0 12px; }
+/* Email cards get the task cards' edge: 2px in the text colour (Paul, 2026-12-17: "matching stroke, like Tasks").
+   A card's colour stripe (6px left) and the open card's accent edge still win. */
+.card { border-width: 2px; border-color: var(--text); }
+/* A card's colour sits just inside the 2px edge, not in place of it (Paul, 2026-12-17). The text keeps its old
+   place (6px stripe + its padding). */
+.card.colored { border-left: 2px solid var(--text); padding-left: 16px; }
+.card.colored::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--card-color);
+  border-radius: 6px 0 0 6px; pointer-events: none; }
+/* Card edges 30% thinner: 2px → 1.4px, email and task cards alike (Paul, 2026-12-17). */
+.card, .card.task-card, .card.colored { border-width: 1.4px; }
+/* The colour stripe runs the card's full height, over the nested-emails bar too, and follows the rounded
+   corners inside the edge (Paul, 2026-12-17): drawn as the left 6px of a layer the size of the card's inside,
+   with the inner corner radius (8px card corner minus the 1.4px edge). */
+.card.colored::before { left: 0; right: 0; top: 0; bottom: 0; width: auto; z-index: 1;
+  background: linear-gradient(to right, var(--card-color) 6px, transparent 6px); border-radius: calc(8px - 1.4px); }
+.card .nest-toggle { border-radius: 0 0 calc(8px - 1.4px) calc(8px - 1.4px); }
+/* One more pixel between the stripe and the edge's rounded corner (Paul, 2026-12-17). */
+.card.colored::before { left: 1px; top: 1px; bottom: 1px; border-radius: calc(8px - 2.4px); }
+/* Side gap one pixel less, to match the corners (Paul, 2026-12-17). */
+.card.colored::before { left: 0; }
+/* Nested emails: the indent only, with the usual thin edge all round; no blue left bar (Paul, 2026-12-17). */
+.card.nested { border-left: 1.4px solid var(--text); }
+/* Read email cards (Paul, 2026-12-17).
+   Dark: text halfway back towards the unread cards' brightness (was the dim --muted).
+   Light: a greyed-down white behind them, between the unread cards' white and the column; text unchanged. */
+html:not(.light) .card:not(.unread):not(.task-card) .people,
+html:not(.light) .card:not(.unread):not(.task-card) .subj { color: color-mix(in srgb, var(--text) 50%, var(--muted)); }
+html:not(.light) .card:not(.unread):not(.task-card) .body { color: color-mix(in srgb, var(--text) 35%, var(--muted)); }
+html.light .card:not(.unread):not(.task-card):not(.selected) { background: color-mix(in srgb, var(--panel) 75%, var(--col)); }   /* 45% → 75%: whiter (Paul, 2026-12-17) */
+/* Paperclip in the top row, just right of the sender (Paul, 2026-12-17) */
+.card .people-wrap .clip { flex: none; display: inline-flex; margin: 0; gap: 2px; font-size: .8rem; color: var(--muted); }
+/* Slide-out row on a solid strip (Paul, 2026-12-17): rounded, a little taller than the 23px icons, from the
+   label link on the left to the buttons on the right; not see-through, so the email text doesn't show behind. */
+@media (hover: hover) {
+  .card::after { content: ''; position: absolute; left: 8px; right: .2rem; bottom: calc(.2rem + 3.5px); height: 29px;
+    border-radius: 6px; background: var(--hover, var(--col)); z-index: 1; pointer-events: none; display: none; }
+  .card:is(:hover, :focus-within)::after { display: block; }
+  .card.has-nest::after { bottom: calc(.2rem + 3.5px + 34px); }
+  .card .label-cell, .card > .card-actions { z-index: 2; }
+  .card:is(:hover, :focus-within) .label-cell { left: 14px; }
+  .card:has(.card-label:focus)::after { display: none; }
+}
+/* "Label" link: less room on its left inside the strip, and centred in the strip's height (Paul, 2026-12-17) */
+@media (hover: hover) {
+  .card:is(:hover, :focus-within) .label-cell { left: 12px; }
+  .card-label-link { left: 2px; top: -2px; }
+}
+/* Strip: a soft (feathered) top edge, and taller upward by the feather so its solid part stays centred on the
+   icons and the Label link (Paul, 2026-12-17). */
+@media (hover: hover) {
+  .card::after { height: 35px; border-radius: 0 0 6px 6px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 6px); mask-image: linear-gradient(to bottom, transparent 0, #000 6px); }
+}
+/* Room above and below the icons 10% less: 3px → 2.7px each side, solid part 29 → 28.4px (Paul, 2026-12-17) */
+@media (hover: hover) {
+  .card::after { height: 34.4px; bottom: calc(.2rem + 3.8px); }
+  .card.has-nest::after { bottom: calc(.2rem + 3.8px + 34px); }
+}
+/* "Label" text centred on the icons, measured on the drawn pixels: 1.5px lower (Paul, 2026-12-17) */
+@media (hover: hover) { .card-label-link { top: -0.5px; } }
+/* …centred as a whole, the word with its underline, on the icons (Paul, 2026-12-17) */
+@media (hover: hover) { .card-label-link { top: -2px; } }
+/* Rollover fix (Paul, 2026-12-17): pointing at the label field brightened the field's own (hidden) "Label" text,
+   which then showed a little off from the "Label" link drawn over it: two words. It stays hidden; the link
+   alone shows and brightens. */
+@media (hover: hover) {
+  .card-label:hover::placeholder, :where(html:not(.light)) .card-label:hover::placeholder { color: transparent !important; text-decoration: none !important; }
+}
+/* Dark theme cards (Paul, 2026-12-17): a read card gets the grey that sat a step above the column (--panel), and an
+   unread card the same step below the column instead (--card-new). */
+html:not(.light) .card.unread:not(.task-card):not(.selected):not(.new-mail) { background: var(--card-new, var(--panel)); }
+html:not(.light) .card:not(.unread):not(.task-card):not(.selected):not(.new-mail) { background: var(--panel); }
+/* Stuck strips fix (Paul, 2026-12-17): the strip and the slide-out buttons stayed on a card after the pointer
+   left it, because a click there left keyboard focus inside the card. They now follow the pointer, and stay
+   only for keyboard focus (:focus-visible), as Tab users need. */
+@media (hover: hover) {
+  .card:not(:hover):not(:has(:focus-visible)) > .card-actions { transform: translateX(100%); clip-path: inset(0 100% 0 0); pointer-events: none; }
+  .card:not(:hover):not(:has(:focus-visible))::after { display: none; }
+  .card:not(:hover):not(:has(:focus-visible)) .label-cell:has(.card-label:placeholder-shown) { display: none; }
+  .card:not(:hover):not(:has(:focus-visible)) .label-cell { left: .5rem; }
+}
+/* Read cards in Dark: their own shade, 5% darker than --panel (Paul, 2026-12-17) */
+html:not(.light) .card:not(.unread):not(.task-card):not(.selected):not(.new-mail) { background: var(--card-read, var(--panel)); }
+/* Card edges 10% less intense (Paul, 2026-12-17): the text colour at 90% */
+:root { --card-stroke: color-mix(in srgb, var(--text) 90%, transparent); }
+.card, .card.task-card { border-color: var(--card-stroke); }
+.card.colored, .card.nested { border-left-color: var(--card-stroke); }
+/* Card edges another 5% less intense: 85% (Paul, 2026-12-17) */
+:root { --card-stroke: color-mix(in srgb, var(--text) 85%, transparent); }
+/* Slide-out strip 5px less tall: 34.4 → 29.4px in all, the fade 6 → 4px, the solid part 25.4px, still centred on
+   the icons (Paul, 2026-12-17) */
+@media (hover: hover) {
+  .card::after { height: 29.4px; bottom: calc(.2rem + 5.3px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 4px); mask-image: linear-gradient(to bottom, transparent 0, #000 4px); }
+  .card.has-nest::after { bottom: calc(.2rem + 5.3px + 34px); }
+}
+/* Strip's fade a little bigger: 4 → 5px; solid part unchanged (Paul, 2026-12-17) */
+@media (hover: hover) {
+  .card::after { height: 30.4px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 5px); mask-image: linear-gradient(to bottom, transparent 0, #000 5px); }
+}
+/* Demo videos / Guided Inbox Cleanup as grey buttons like Feedback, floating on the folder list's colour: no red
+   or green band, sized to their text with Feedback's 12px each side (Paul, 2026-12-17). */
+.nav-demo, .nav-cleanup, .nav-demo:hover, .nav-cleanup:hover { background: none; display: flex; }
+.nav-demo .nav-main { width: auto; flex: none; min-height: 36px; height: 36px; padding: 0 12px; gap: 6px; border-radius: 6px; box-sizing: border-box;
+  background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .3); font: 600 14px 'IBM Plex Sans', system-ui, sans-serif; color: var(--text); }
+.nav-demo .nav-main:hover:not(:disabled) { background: rgba(255, 255, 255, .24); border-color: rgba(255, 255, 255, .53); }
+.nav-demo .nav-main svg { width: 15px; height: 15px; }
+/* Light: the same grey idea, darker on a light list */
+html.light .nav-demo .nav-main { background: rgba(0, 0, 0, .06); border-color: rgba(0, 0, 0, .22); }
+html.light .nav-demo .nav-main:hover:not(:disabled) { background: rgba(0, 0, 0, .11); border-color: rgba(0, 0, 0, .4); }
+/* …centred in the folder list (Paul, 2026-12-17) */
+.nav-demo, .nav-cleanup { justify-content: center; }
+
+/* ── Card controls as a floating bar (Paul, 2026-12-17: "instead of sliding out from the right, fade in centred on
+   the bottom line of the card, floating over the top, full width; sticking out past the card is fine").
+   The label and the six buttons sit in one solid rounded bar, centred across the card and centred on its bottom
+   edge; it fades in when the mouse comes onto the card. While a label is being typed the bar steps aside and the
+   field is back in its usual place. */
+.card-bar { display: contents; }
+@media (hover: hover) {
+  .card::after { display: none !important; }   /* the old strip */
+  .card:is(:hover, :has(:focus-visible), .bar-leaving):not(:has(.card-label:focus)) { z-index: 4; }   /* over the next card */
+  .card:is(:hover, :has(:focus-visible), .bar-leaving):not(:has(.card-label:focus)) > .card-bar {
+    display: flex; align-items: center; gap: 2px; position: absolute; z-index: 5;
+    left: 50%; bottom: calc(-15px - 1.4px / 2); transform: translateX(-50%); height: 30px; padding: 0 4px 0 6px;
+    white-space: nowrap; border-radius: 6px; background: var(--hover, var(--col));
+    border: 1px solid var(--card-stroke, var(--border)); box-shadow: 0 3px 10px rgba(0, 0, 0, .35);
+    animation: card-bar-in .16s ease-out; }
+  .card:is(:hover, :has(:focus-visible), .bar-leaving):not(:has(.card-label:focus)) > .card-bar .label-cell { position: relative !important; left: auto !important; bottom: auto !important; max-width: none !important; display: flex !important; }
+  .card:is(:hover, :has(:focus-visible), .bar-leaving):not(:has(.card-label:focus)) > .card-bar .card-label { height: 30px; }
+  .card:is(:hover, :has(:focus-visible), .bar-leaving):not(:has(.card-label:focus)) > .card-bar .card-label-link { line-height: 30px; top: -1px; left: 2px; }
+  .card:is(:hover, :has(:focus-visible), .bar-leaving):not(:has(.card-label:focus)) > .card-bar .card-actions { position: static; display: flex; gap: 0; padding: 0; transform: none !important; clip-path: none !important; pointer-events: auto !important; }
+  .card:is(:hover, :has(:focus-visible), .bar-leaving):not(:has(.card-label:focus)) > .card-bar .card-actions .icon-btn { width: 32px; min-height: 28px; height: 28px; }
+}
+@keyframes card-bar-in { from { opacity: 0; } to { opacity: 1; } }
+/* Bar only 10px into the card (the rest below it), and its fade-out (Paul, 2026-12-17) */
+@media (hover: hover) {
+  .card:is(:hover, :has(:focus-visible), .bar-leaving):not(:has(.card-label:focus)) > .card-bar { bottom: calc(-20px - 1.4px / 2); }
+  .card.bar-leaving:not(:hover):not(:has(:focus-visible)) > .card-bar { animation: card-bar-out .3s ease-in forwards; pointer-events: none; }
+}
+@keyframes card-bar-out { from { opacity: 1; } to { opacity: 0; } }
+/* Fade-in a little slower too: .16s → .24s (Paul, 2026-12-17) */
+@media (hover: hover) {
+  .card:is(:hover, :has(:focus-visible)):not(:has(.card-label:focus)) > .card-bar { animation-duration: .24s; }
+}
+/* Bar 6px into the card (Paul, 2026-12-17) */
+@media (hover: hover) {
+  .card:is(:hover, :has(:focus-visible), .bar-leaving):not(:has(.card-label:focus)) > .card-bar { bottom: calc(-24px - 1.4px / 2); }
+}
+
+/* Smooth fade (Paul, 2026-12-17: "the fade-in was very jerky"). The bar was switched on from nothing, so its
+   first frames went on laying it out and the fade started a third of the way in. Now, with a mouse, the bar is
+   always laid out on its own layer and only its opacity changes. Exceptions, where the label sits in its usual
+   place instead: while a label is being typed, and a card with a label when the mouse isn't on it. */
+@media (hover: hover) {
+  .card:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible), :has(.card-label:placeholder-shown)) > .card-bar {
+    display: flex; align-items: center; gap: 2px; position: absolute; z-index: 5;
+    left: 50%; bottom: calc(-24px - 1.4px / 2); transform: translateX(-50%); height: 30px; padding: 0 4px 0 6px;
+    white-space: nowrap; border-radius: 6px; background: var(--hover, var(--col));
+    border: 1px solid var(--card-stroke, var(--border)); box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+    will-change: opacity; animation: none !important;
+    opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s ease-in, visibility 0s linear .3s; }
+  .card:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible)) > .card-bar {
+    opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; transition: opacity .24s ease-out, visibility 0s !important; }
+  .card:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible), :has(.card-label:placeholder-shown)) > .card-bar .label-cell {
+    position: relative !important; left: auto !important; bottom: auto !important; max-width: none !important; display: flex !important; }
+  .card:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible), :has(.card-label:placeholder-shown)) > .card-bar .card-label { height: 30px; }
+  .card:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible), :has(.card-label:placeholder-shown)) > .card-bar .card-label:placeholder-shown + .card-label-link {
+    display: block; line-height: 30px; top: -1px; left: 2px; }
+  .card:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible), :has(.card-label:placeholder-shown)) > .card-bar .card-actions {
+    position: static; display: flex; gap: 0; padding: 0; transform: none !important; clip-path: none !important; pointer-events: inherit !important; }
+  .card:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible), :has(.card-label:placeholder-shown)) > .card-bar .card-actions .icon-btn { width: 32px; min-height: 28px; height: 28px; }
+}
+/* the read card's 95% text dimming left the bar see-through: not the bar */
+.card:not(.unread):not(.task-card) > .card-bar { opacity: 1; }
+/* Fade-out fixes, from Paul's recording (2026-12-17): the leaving bar shrank (its empty label field folded away
+   once the mouse left, so the bar narrowed to the icons and slid over) and the next card was drawn over it.
+   The field keeps its width for the whole fade, and the leaving card stays above the one the mouse is on. */
+@media (hover: hover) {
+  .card:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible), :has(.card-label:placeholder-shown)) > .card-bar .card-label { display: block !important; }
+  .card.bar-leaving:not(:hover):not(:has(.card-label:focus)) { z-index: 6; }
+}
+/* Fade drawn smoothly (Paul's 60fps recording, 2026-12-17): Chromium held the bar faint and then popped it to full,
+   because it also switched from hidden to visible on a layer of its own. Now only the opacity moves. */
+@media (hover: hover) {
+  .card:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible), :has(.card-label:placeholder-shown)) > .card-bar {
+    will-change: auto; visibility: visible; transition: opacity .3s ease-in; }
+  .card:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible)) > .card-bar { transition: opacity .24s ease-out !important; }
+}
+/* Rolling UP onto a card (Paul, 2026-12-17): the card being left was raised (z-index 6) to keep its fading bar
+   on top, so it covered the bottom of the new card's bar until its 0.3s were up; the new bar looked see-through,
+   then popped. Cards no longer get raised (no stacking context of their own): both bars sit above every card,
+   the new one above the old. */
+@media (hover: hover) {
+  .card, .card:hover, .card.bar-leaving, .card:is(:hover, :has(:focus-visible), .bar-leaving):not(:has(.card-label:focus)) { z-index: auto !important; }
+  .card:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible), :has(.card-label:placeholder-shown)) > .card-bar { z-index: 20; }
+  .card:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible)) > .card-bar { z-index: 21 !important; }
+}
