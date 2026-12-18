@@ -1886,3 +1886,11 @@ html.light #reader-actions { --label-stroke: var(--border); }
   .card.bar-placed:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible), :has(.card-label:placeholder-shown), .bar-leaving) > .card-bar {
     position: fixed; left: var(--bar-x); top: var(--bar-y); bottom: auto; transform: translateX(-50%); }
 }
+
+/* A card with a label keeps room for it under the text: it was drawn on top of the preview's last line
+   (Paul, 2026-12-18). The label is shown there when the mouse isn't on the card (on it, it's in the bar). */
+@media (hover: hover) {
+  .card:has(.card-label:not(:placeholder-shown)) { padding-bottom: 34px; }
+  .card:has(.card-label:not(:placeholder-shown)):not(:hover):not(:has(:focus-visible)) .card-label { height: 28px; }
+  .card:has(.card-label:not(:placeholder-shown)):not(:hover):not(:has(:focus-visible)) .label-cell { bottom: 4px; }
+}
