@@ -1896,4 +1896,4 @@ html.light #reader-actions { --label-stroke: var(--border); }
 }
 
 /* Card label text a little larger, letters slightly further apart (Paul, 2026-12-18; was 13.3px, normal). */
-.card .card-label { font-size: 14.5px; letter-spacing: .03em; }
+.card .card-label { font-size: 14.5px; letter-spacing: .03em; font-weight: 500; }   /* 500: as bright as the unread emails (Paul 12-18; 300 looked grey) */
