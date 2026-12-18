@@ -1864,8 +1864,8 @@ html.light .not-spam-btn:hover:not(:disabled) { background: rgba(0, 0, 0, .11); 
 /* The whole open-email card: a very thin white stroke round its outside in Dark, a black one in Light, with
    rounded corners (Paul, 2026-12-18). A 1px border on whole pixels (the FULL card used to sit on half pixels,
    which smeared the line and dotted its curves). On the side the card starts 2px lower, clear of the title
-   bar's 2px shadow line (which hid its top), and its left corners and top right one are rounded (the top line curves down at the window edge, Paul 12-18); popped up (FULL) all four are. */
-#reader.reader { border: 2px solid rgba(255, 255, 255, .45); border-radius: 14px 14px 0 14px; }   /* 2px soft grey: Paul picked D 12-18, a 1px line looked dotted round the curves */
+   bar's 2px shadow line (which hid its top), and all four corners are rounded, as popped up (FULL) (Paul 12-18). */
+#reader.reader { border: 2px solid rgba(255, 255, 255, .45); border-radius: 14px; }   /* 2px soft grey: Paul picked D 12-18, a 1px line looked dotted round the curves */
 body:not(.reader-pop) #reader.reader, body:not(.reader-pop) #reader-resize { top: calc(var(--bar-bottom, 0px) + 2px); }
 body.reader-pop #reader.reader { border-radius: 14px; }
 html.light #reader.reader { border-color: rgba(0, 0, 0, .4); }
