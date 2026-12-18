@@ -8772,6 +8772,16 @@ window.stediDeleteLinkedTask = (title) => {
   return true;
 };
 
+// StediNote's list was all checked off and you said to mark its task finished (Paul, 2026-12-18): it goes to
+// its project's last column. Already finished: nothing to do.
+window.stediFinishLinkedTask = (title) => {
+  if (!tasks.synced) { if (!window.__stediPulling && tasksTokenReady()) { window.__stediPulling = true; pullTasks().finally(() => { window.__stediPulling = false; }); } return false; }
+  const items = tasksData().items;
+  const t = items.find((x) => x.list === title) || items.find((x) => x.title === title);
+  if (t && !isFinishedTask(t)) finishTask(t.id, true);
+  return true;
+};
+
 // Double-click a task card to fold it to one line (and back), like minimizing a column (Paul, 2026-11-08).
 // A single click opens the task once the double-click time has passed with no second click.
 function wireTaskCard(card, t) {
