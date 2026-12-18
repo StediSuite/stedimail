@@ -1981,3 +1981,13 @@ dialog.task-edit .outline-wrap textarea, dialog.report .outline-wrap textarea { 
 .reply-frame .dictate-center:not(.listening):hover, dialog.report .outline-wrap .dictate-small:not(.listening):hover { background: var(--col); border-color: var(--accent); }
 .compose .compose-subject .dictate-small, .compose .reply-frame .dictate-center { width: 30px !important; height: 30px !important; }
 .reply-tools .tool.mic-tool { border-radius: 6px; }   /* the reply toolbar's mic: its 36px size, square */
+
+/* Top bar word buttons (Feedback, Undo send, Tasks/Mail, Notes, Compose): words dead centre, the same way in
+   every one (Paul, 2026-12-18: Feedback and Undo send sat higher than Tasks and Notes, and Undo send's words
+   sat left with a wider gap on the right). */
+.bar .report-btn, .bar #btn-compose, .bar .send-undo, .bar .app-switch button, .bar .app-switch #btn-tasks {
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1; padding-block: 0; }
+.bar .app-switch #btn-tasks > span { line-height: 1; }
+.bar .send-undo { padding-inline: 12px; gap: .35em; }
+.bar .send-undo .count { min-width: 0; margin-left: 0; text-align: center; }
+.bar .send-undo .count:empty { display: none; }
