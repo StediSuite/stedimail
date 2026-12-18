@@ -1906,7 +1906,7 @@ html.light #reader-actions { --label-stroke: var(--border); }
 .compose-head h2 { font-size: 1.1rem; }
 .compose-head .reader-widen, .compose-head .reader-close { flex-direction: row; gap: 6px; min-height: 36px; height: 36px; min-width: 0;
   padding: 0 12px; border: 1px solid var(--bar-muted); border-radius: 6px; }
-.compose-head .reader-widen svg { width: 18px; height: 18px; margin: 0; }
+.compose-head .reader-widen svg { width: 18px; height: 18px; margin: 0; fill: currentColor; }
 .compose-head .reader-close svg { width: 14px; height: 14px; }
 .compose-head .esc-hint { font: 600 14px/1 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: 0; opacity: 1; }
 .compose-head .widen-word { display: inline-block; text-transform: lowercase; }
