@@ -1861,6 +1861,8 @@ html:not(.light) .card:not(.unread):not(.task-card) .body { color: oklch(from co
 html.light .not-spam-btn { background: rgba(0, 0, 0, .06); border-color: rgba(0, 0, 0, .22); }
 html.light .not-spam-btn:hover:not(:disabled) { background: rgba(0, 0, 0, .11); border-color: rgba(0, 0, 0, .4); }
 
-/* The open email's message boxes: a very thin white stroke in Dark, a very thin black one in Light (Paul, 2026-12-18). */
-#reader .message { border: 1px solid rgba(255, 255, 255, .7); }
-html.light #reader .message { border-color: rgba(0, 0, 0, .7); }
+/* The whole open-email card: a very thin white stroke round its outside in Dark, a black one in Light
+   (Paul, 2026-12-18). A layer over the card's own edge, so the sticky header can't cover its top and nothing inside moves. */
+#reader::after { content: ''; position: fixed; top: inherit; right: 0; bottom: 0; width: inherit; box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, .7); pointer-events: none; z-index: 5; }
+html.light #reader::after { border-color: rgba(0, 0, 0, .7); }
