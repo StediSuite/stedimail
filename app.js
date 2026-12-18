@@ -4545,13 +4545,13 @@ function renderActions(box, id) {
 function markLabelsOwnLine(box) {
   const labels = box?.querySelector('.reader-labels');
   const first = box?.querySelector('button');
-  // Own line = no Move to button shares it. Sharing the Move to buttons' second row they line up with those
-  // buttons, not 16px lower (that put them down against Unsubscribe; Paul, 2026-12-18).
+  // Own line = no Move to button shares it. Sharing the Move to buttons' second row they sit 8px lower than
+  // those buttons: 16px put them down against Unsubscribe, level with the buttons was too far up (Paul, 2026-12-18).
   if (!labels || !first) return;
-  labels.classList.remove('own-line');                  // measured where it sits without the 16px
+  labels.classList.remove('own-line', 'shared-line');   // measured where it sits without either shift
   const top = labels.offsetTop, bottom = top + labels.offsetHeight;
   const shared = [...box.querySelectorAll(':scope > button')].some((b) => b.offsetTop < bottom && b.offsetTop + b.offsetHeight > top && b.offsetTop < box.querySelector('.row-break').offsetTop);
-  labels.classList.toggle('own-line', !shared);
+  labels.classList.add(shared ? 'shared-line' : 'own-line');
 }
 addEventListener('resize', () => markLabelsOwnLine(document.getElementById('reader-actions')));
 
