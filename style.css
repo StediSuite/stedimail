@@ -1878,3 +1878,11 @@ html.light #reader.reader { border-color: rgba(0, 0, 0, .4); }
 html.light #reader-actions { --label-stroke: var(--border); }
 #reader-actions > button:not(.icon-btn):not(.current) { border-color: var(--label-stroke); }
 #reader-actions .reader-label { border: 1px solid var(--label-stroke); box-sizing: border-box; }
+
+/* The card's floating bar is wider than a narrow card: inside its column, the column cut its ends off
+   (Paul, 2026-12-18: "it could float on top"). It floats over everything instead, placed by app.js
+   placeCardBar: centred under the card (--bar-x, --bar-y), kept inside the window. */
+@media (hover: hover) {
+  .card.bar-placed:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible), :has(.card-label:placeholder-shown), .bar-leaving) > .card-bar {
+    position: fixed; left: var(--bar-x); top: var(--bar-y); bottom: auto; transform: translateX(-50%); }
+}

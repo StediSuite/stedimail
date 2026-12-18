@@ -3274,6 +3274,30 @@ function barMeasure() {   // see the --bar-bottom note where it's watched
   document.body.style.setProperty('--bar-bottom', Math.round($('.bar').getBoundingClientRect().bottom) + 'px');
 }
 
+// The card's floating bar floats over everything, so a column narrower than the bar can't cut its ends off
+// (Paul, 2026-12-18: "it could float on top"). Centred under the card as before (6px into it, the rest below),
+// kept inside the window. style.css .bar-placed.
+let barCard = null;
+function placeCardBar(card) {
+  const bar = card?.querySelector(':scope > .card-bar');
+  if (!bar) return;
+  card.classList.add('bar-placed');
+  const c = card.getBoundingClientRect(), w = bar.offsetWidth, h = bar.offsetHeight || 30, room = 4;
+  if (!w) return;
+  const x = Math.min(Math.max(c.left + c.width / 2, room + w / 2), window.innerWidth - room - w / 2);
+  card.style.setProperty('--bar-x', Math.round(x) + 'px');
+  card.style.setProperty('--bar-y', Math.round(c.bottom - 6) + 'px');
+  barCard = card;
+}
+document.addEventListener('mouseover', (e) => {
+  const card = e.target.closest?.('.card');
+  if (card && !card.contains(e.relatedTarget)) placeCardBar(card);
+});
+document.addEventListener('focusin', (e) => placeCardBar(e.target.closest?.('.card')));
+// A column scrolled (or the window resized) under the mouse: the bar follows its card.
+addEventListener('scroll', () => { if (barCard?.isConnected) placeCardBar(barCard); }, { capture: true, passive: true });
+addEventListener('resize', () => { if (barCard?.isConnected) placeCardBar(barCard); });
+
 function toast(msg, action) {
   const box = $('#toast');
   box.replaceChildren(el('span', {}, msg));
