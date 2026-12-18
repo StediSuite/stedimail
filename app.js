@@ -4428,6 +4428,9 @@ function renderActions(box, id) {
       b.addEventListener('click', () => moveWithUndo(id, i));
       return b;
     }),
+    // The email's labels, each with an ✕ to take it out, pushed to the right end of the Move to row: the empty
+    // space above Unsubscribe (Paul, 2026-12-18). Column labels aren't listed: Move to already handles those.
+    ...readerLabelChips(id),
     el('span', { class: 'row-break' }),     // the icons always start their own line
     // Gmail's order (Paul, 2026-11-19): Archive, Report spam, Delete | Mark unread, Snooze, Add to Tasks |
     // ⋮ More (star, color, move to folder, open in Gmail). The buttons have no box: just the icon in a full-size place to click.
@@ -4452,19 +4455,22 @@ function renderActions(box, id) {
     ])),
     // Open in Gmail back on the row as a plain link, not in ⋮ (Paul, 2026-12-06).
     gmail,
-    // The email's own labels just right of Open in Gmail, each with an ✕ to take it out (Paul, 2026-12-18).
-    // Column labels aren't listed: Move to above already handles those.
-    ...readerLabelChips(id),
     // Unsubscribe sits right after "Open in Gmail" (Paul, 2026-11-03), kept when this row is redrawn.
     ...(state.unsub?.id === id ? [state.unsub.el] : []),
   );
 }
 
+const GMAIL_SHOWN_LABELS = [
+  { id: 'INBOX', name: 'Inbox' }, { id: 'IMPORTANT', name: 'Important' },
+  { id: 'CATEGORY_UPDATES', name: 'Updates' }, { id: 'CATEGORY_PROMOTIONS', name: 'Promotions' },
+  { id: 'CATEGORY_SOCIAL', name: 'Social' }, { id: 'CATEGORY_FORUMS', name: 'Forums' },
+];
 // The thread's own Gmail labels (not StediMail's hidden ones, not the board's column labels), as chips.
 function readerLabelChips(id) {
   const t = state.threads.get(id);
   if (!t?.labels) return [];
-  const mine = folderLabels().filter((l) => t.labels.has(l.id));
+  // Gmail's own labels too (Inbox, Important, the tabs), as Gmail names them: a company email often has only those.
+  const mine = [...GMAIL_SHOWN_LABELS.filter((l) => t.labels.has(l.id)), ...folderLabels().filter((l) => t.labels.has(l.id))];
   if (!mine.length) return [];
   return [el('span', { class: 'reader-labels' }, mine.map((l) => {
     const x = el('button', { class: 'reader-label-x', title: `Remove “${l.name}”`, 'aria-label': `Remove label ${l.name}` }, '✕');
