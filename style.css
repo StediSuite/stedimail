@@ -1964,3 +1964,13 @@ dialog.task-edit .outline-wrap .dictate-small { bottom: 8px; right: 8px; }
 dialog.task-edit .task-title-box .dictate-small svg, dialog.task-edit .outline-wrap .dictate-small svg { width: 17px; height: 17px; }
 dialog.task-edit .task-title-box .dictate-small:hover, dialog.task-edit .outline-wrap .dictate-small:hover { background: var(--col); border-color: var(--accent); }
 dialog.task-edit .dictate-small.listening, dialog.task-edit .dictate-small.listening:hover { background: #d93025; border-color: #d93025; color: #fff; }
+
+/* Every dictation mic the same distance in from its box's right edge, one-line boxes and big boxes alike, in
+   every window (Paul, 2026-12-18): 4px from the right; in a big box also 4px from the bottom. */
+:root { --mic-inset: 4px; }
+.compose-subject .dictate-small, .task-title-box .dictate-small,
+dialog.task-edit .task-title-box .dictate-small { right: var(--mic-inset) !important; }
+.reply-frame .dictate-center, .compose .reply-frame .dictate-center,
+dialog.task-edit .outline-wrap .dictate-small, dialog.report .outline-wrap .dictate-small {
+  right: var(--mic-inset) !important; bottom: var(--mic-inset) !important; top: auto !important; left: auto !important; transform: none !important; }
+dialog.task-edit .outline-wrap textarea, dialog.report .outline-wrap textarea { display: block; width: 100%; box-sizing: border-box; }
