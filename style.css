@@ -1894,3 +1894,6 @@ html.light #reader-actions { --label-stroke: var(--border); }
   .card:has(.card-label:not(:placeholder-shown)):not(:hover):not(:has(:focus-visible)) .card-label { height: 28px; }
   .card:has(.card-label:not(:placeholder-shown)):not(:hover):not(:has(:focus-visible)) .label-cell { bottom: 4px; }
 }
+
+/* Card label text a little larger, letters slightly further apart (Paul, 2026-12-18; was 13.3px, normal). */
+.card .card-label { font-size: 14.5px; letter-spacing: .03em; }
