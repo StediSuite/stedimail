@@ -2313,6 +2313,39 @@ async function archiveThread(id) {
   }
 }
 
+// Move to Promotions: Gmail's Promotions category (the other tabs' categories off), and off the board like
+// Archive, so it's in the Promotions folder, not the Inbox. Undo puts every label back as it was.
+const OTHER_CATEGORIES = ['CATEGORY_PERSONAL', 'CATEGORY_UPDATES', 'CATEGORY_SOCIAL', 'CATEGORY_FORUMS'];
+async function moveToPromotions(id) {
+  const cols = columns();
+  const t = state.threads.get(id);
+  if (!t) return;
+  const kids = state.nestKids.get(id) || [];             // a nest moves together
+  const offBoard = ['INBOX', ...cols.slice(1).filter((c) => !isOwnLabel(c.name)).map((c) => state.labelIds[c.name]), ...OTHER_CATEGORIES];
+  const plan = [id, ...kids].map((x) => {
+    const th = state.threads.get(x);
+    return { x, th, remove: offBoard.filter((l) => th.labels.has(l)), add: th.labels.has('CATEGORY_PROMOTIONS') ? [] : ['CATEGORY_PROMOTIONS'] };
+  });
+  const apply = async (undoing) => {
+    for (const { th, remove, add } of plan) {
+      (undoing ? add : remove).forEach((l) => th.labels.delete(l));
+      (undoing ? remove : add).forEach((l) => th.labels.add(l));
+    }
+    if (!undoing && state.openId === id) closeReader();
+    assign(cols);
+    render();
+    await Promise.all(plan.map(({ x, remove, add }) => api(`/threads/${x}/modify`, { method: 'POST',
+      body: undoing ? { addLabelIds: remove, removeLabelIds: add } : { addLabelIds: add, removeLabelIds: remove } })));
+  };
+  try {
+    await apply(false);
+    toast(kids.length ? `Moved to Promotions, with ${kids.length} nested` : 'Moved to Promotions',
+      { label: 'Undo', run: () => apply(true).catch((e) => toast(e.message)), redo: () => apply(false) });
+  } catch (e) {
+    if (!(e instanceof AuthError)) toast('Could not move to Promotions: ' + e.message);
+  }
+}
+
 async function toggleRead(id) {
   const t = state.threads.get(id);
   if (!t) return;
@@ -4460,6 +4493,14 @@ function renderActions(box, id) {
       b.addEventListener('click', () => moveWithUndo(id, i));
       return b;
     }),
+    // Promotions after the columns (Paul, 2026-12-18): Gmail's Promotions category, off the board.
+    (() => {
+      const inPromo = t?.labels?.has('CATEGORY_PROMOTIONS') && !t.labels.has('INBOX');
+      const b = el('button', { class: 'move-promo' + (inPromo ? ' current' : '') }, 'Promotions');
+      b.disabled = !!inPromo;
+      b.addEventListener('click', () => moveToPromotions(id));
+      return b;
+    })(),
     // The email's labels, each with an ✕ to take it out, pushed to the right end of the Move to row: the empty
     // space above Unsubscribe (Paul, 2026-12-18). Column labels aren't listed: Move to already handles those.
     ...readerLabelChips(id),
