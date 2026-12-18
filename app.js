@@ -5534,9 +5534,10 @@ function readerHead(title) {
   x.setAttribute('aria-hidden', 'true');
   x.innerHTML = '<path d="M5 5l14 14M19 5L5 19"/>';
   const close = el('button', { type: 'button', class: 'reader-close', title: 'Close (Esc)', 'aria-label': 'Close' },
-    [x, el('kbd', { class: 'esc-hint' }, 'ESC')]);
+    [x, el('kbd', { class: 'esc-hint' }, 'Close')]);          // Esc still closes it
   close.addEventListener('click', leaveThen(closeReader));   // asks first while writing (2026-11-19)
-  return el('div', { class: 'reader-head' }, [el('h2', {}, title), widenButton(), close]);
+  // Full / Close as short word buttons in every email window, as in New message (Paul, 2026-12-18)
+  return el('div', { class: 'reader-head compose-head' }, [el('h2', {}, title), widenButton(), close]);
 }
 
 // A draft opens at the reply box, which is the last thing in the reader. The emails above it are still
@@ -6830,8 +6831,6 @@ function openCompose(draft = null) {
   rich.takeDrops(box);
   box.addEventListener('pointerdown', (e) => { if (!e.target.closest('input, .to-wrap')) dictation.dismiss(e.target); });
   const head = readerHead(draft ? 'Draft' : 'New message');
-  head.classList.add('compose-head');
-  head.querySelector('.reader-close .esc-hint').textContent = 'Close';   // Esc still closes it
   reader.replaceChildren(head, box);
   reader.hidden = false; barMeasure();
   attachContactSuggest(to); attachContactSuggest(cc); attachContactSuggest(bcc);
