@@ -2403,6 +2403,35 @@ function openColorPicker(anchor, id, onPick = (color) => setColor(id, color)) {
   setTimeout(() => document.addEventListener('click', closeColorPicker, { once: true }));
 }
 
+function notSpamButton(id) {
+  const b = el('button', { type: 'button', class: 'not-spam-btn' }, 'Not spam');
+  b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); notSpamThread(id); });   // not the message's open/close
+  return b;
+}
+
+// Out of Spam and back to the Inbox, as Gmail's "Not spam" does; Undo puts it back in Spam.
+async function notSpamThread(id) {
+  const modify = (body) => api(`/threads/${id}/modify`, { method: 'POST', body });
+  const after = async () => {
+    if (state.searchArgs) await runSearch(state.searchArgs.q, state.searchArgs.folder);   // the Spam list without it
+    await loadBoard();                                                                    // the Inbox with it
+  };
+  try {
+    await modify({ removeLabelIds: ['SPAM'], addLabelIds: ['INBOX'] });
+    if (state.openId === id) closeReader();
+    await after();
+    toast('Moved to the Inbox', {
+      label: 'Undo',
+      run: async () => {
+        try { await modify({ addLabelIds: ['SPAM'], removeLabelIds: ['INBOX'] }); await after(); }
+        catch (e) { if (!(e instanceof AuthError)) toast(e.message); }
+      },
+    });
+  } catch (e) {
+    if (!(e instanceof AuthError)) toast('Could not move it out of Spam: ' + e.message);
+  }
+}
+
 async function spamThread(id) {
   const t = state.threads.get(id);
   if (!t) return;
@@ -4313,7 +4342,10 @@ function renderMessage(m, expanded) {
   const details = el('details', { class: 'message' }, [
     el('summary', {}, [
       el('strong', {}, displayName(from)),
-      el('time', {}, dateLabel(Number(m.internalDate), true)),
+      // Spam: a grey "Not spam" button just left of the date (Paul, 2026-12-18), on every spam email.
+      (m.labelIds || []).includes('SPAM')
+        ? el('span', { class: 'msg-when' }, [notSpamButton(m.threadId), el('time', {}, dateLabel(Number(m.internalDate), true))])
+        : el('time', {}, dateLabel(Number(m.internalDate), true)),
       el('div', { class: 'msg-subject' }, subject || '(no subject)'),
       el('div', { class: 'snippet' }, decodeEntities(m.snippet || '')),
     ]),

@@ -1852,3 +1852,11 @@ html:not(.light) .card:not(.unread):not(.task-card) .body { color: oklch(from co
 #reader-actions .reader-label-x { width: 26px; height: 26px; min-height: 26px; padding: 0; border: 0; border-radius: 4px;
   background: transparent; color: var(--text); opacity: .75; font-size: 1.15rem; font-weight: 600; line-height: 1; cursor: pointer; }
 #reader-actions .reader-label-x:hover { background: rgba(127, 127, 127, .22); color: var(--text); opacity: 1; border: 0; }
+
+/* "Not spam" left of the date on a spam email: grey like the Guided Inbox Cleanup button (Paul, 2026-12-18). */
+.message summary .msg-when { display: inline-flex; align-items: center; gap: .6rem; justify-self: end; }
+.not-spam-btn { min-height: 30px; height: 30px; margin: -6px 0; padding: 0 12px; border-radius: 6px; box-sizing: border-box; cursor: pointer;
+  background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .3); font: 600 14px 'IBM Plex Sans', system-ui, sans-serif; color: var(--text); }
+.not-spam-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .24); border-color: rgba(255, 255, 255, .53); }
+html.light .not-spam-btn { background: rgba(0, 0, 0, .06); border-color: rgba(0, 0, 0, .22); }
+html.light .not-spam-btn:hover:not(:disabled) { background: rgba(0, 0, 0, .11); border-color: rgba(0, 0, 0, .4); }
