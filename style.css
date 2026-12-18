@@ -1974,3 +1974,10 @@ dialog.task-edit .task-title-box .dictate-small { right: var(--mic-inset) !impor
 dialog.task-edit .outline-wrap .dictate-small, dialog.report .outline-wrap .dictate-small {
   right: var(--mic-inset) !important; bottom: var(--mic-inset) !important; top: auto !important; left: auto !important; transform: none !important; }
 dialog.task-edit .outline-wrap textarea, dialog.report .outline-wrap textarea { display: block; width: 100%; box-sizing: border-box; }
+/* Every mic square, as in New message and New task (Paul, 2026-12-18): the reply box's and Feedback's too. */
+.reply-frame .dictate-center, dialog.report .outline-wrap .dictate-small, .dictate-small {
+  width: 28px !important; height: 28px !important; min-height: 0 !important; aspect-ratio: auto !important; border: 1px solid var(--muted); border-radius: 6px !important; }
+.reply-frame .dictate-center:not(.listening), dialog.report .outline-wrap .dictate-small:not(.listening) { color: var(--text); background: transparent; }
+.reply-frame .dictate-center:not(.listening):hover, dialog.report .outline-wrap .dictate-small:not(.listening):hover { background: var(--col); border-color: var(--accent); }
+.compose .compose-subject .dictate-small, .compose .reply-frame .dictate-center { width: 30px !important; height: 30px !important; }
+.reply-tools .tool.mic-tool { border-radius: 6px; }   /* the reply toolbar's mic: its 36px size, square */
