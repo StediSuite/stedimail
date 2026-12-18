@@ -1516,7 +1516,7 @@ dialog .settings-title::after { content: '\2007'; white-space: pre; }
 
 /* The open email popped up in the middle of the window by a double-click in the message (Paul, 2026-12-11). */
 body.reader-pop .reader {
-  top: 4vh; bottom: 4vh; left: 50%; right: auto; width: min(1100px, 92vw); transform: translateX(-50%);
+  top: 4vh; bottom: 4vh; left: 0; right: 0; margin: 0 auto; width: min(1100px, 92vw);   /* centred without a transform: that put it on half pixels and blurred its edges (Paul, 2026-12-18) */
   border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 24px 70px rgba(0, 0, 0, .55); z-index: 60;
 }
 #reader-pop-back { position: fixed; inset: 0; z-index: 59; background: rgba(0, 0, 0, .55); }
@@ -1862,11 +1862,10 @@ html.light .not-spam-btn { background: rgba(0, 0, 0, .06); border-color: rgba(0,
 html.light .not-spam-btn:hover:not(:disabled) { background: rgba(0, 0, 0, .11); border-color: rgba(0, 0, 0, .4); }
 
 /* The whole open-email card: a very thin white stroke round its outside in Dark, a black one in Light, with
-   rounded corners (Paul, 2026-12-18). Drawn as a 1.25px ring (box-shadow) rather than a 1px border: the 1px
-   border broke up into faint dots round the curves. On the side the card starts 4px lower, clear of the title
+   rounded corners (Paul, 2026-12-18). A 1px border on whole pixels (the FULL card used to sit on half pixels,
+   which smeared the line and dotted its curves). On the side the card starts 2px lower, clear of the title
    bar's 2px shadow line (which hid its top), and its left corners are rounded; popped up (FULL) all four are. */
-#reader.reader { --reader-stroke: rgba(255, 255, 255, .75); border: 0; border-radius: 14px 0 0 14px;
-  box-shadow: 0 0 0 1.25px var(--reader-stroke), -8px 0 24px rgba(0, 0, 0, .15); }
-body:not(.reader-pop) #reader.reader, body:not(.reader-pop) #reader-resize { top: calc(var(--bar-bottom, 0px) + 4px); }
-body.reader-pop #reader.reader { border-radius: 14px; box-shadow: 0 0 0 1.25px var(--reader-stroke), 0 24px 70px rgba(0, 0, 0, .55); }
-html.light #reader.reader { --reader-stroke: rgba(0, 0, 0, .7); }
+#reader.reader { border: 1px solid rgba(255, 255, 255, .75); border-radius: 14px 0 0 14px; }
+body:not(.reader-pop) #reader.reader, body:not(.reader-pop) #reader-resize { top: calc(var(--bar-bottom, 0px) + 2px); }
+body.reader-pop #reader.reader { border-radius: 14px; }
+html.light #reader.reader { border-color: rgba(0, 0, 0, .7); }
