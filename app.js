@@ -2990,6 +2990,8 @@ const ICONS = {
   sigAddress: 'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zM7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 2.88-2.88 7.19-5 9.88C9.92 16.21 7 11.85 7 9zm5 2.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   sigWeb: 'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z',
   sigNumber: 'M20 10V8h-4V4h-2v4h-4V4H8v4H4v2h4v4H4v2h4v4h2v-4h4v4h2v-4h4v-2h-4v-4h4zm-6 4h-4v-4h4v4z',
+  link: 'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z',
+  smile: 'M15.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm-7 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm0-4c-1.48 0-2.75-.81-3.45-2H6.88c.8 2.05 2.79 3.5 5.12 3.5s4.32-1.45 5.12-3.5h-1.67c-.7 1.19-1.97 2-3.45 2z',
   clip: 'M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z',
 };
 
@@ -4865,17 +4867,17 @@ function richEditor(placeholder, changed) {
       { label: sigs.length ? 'Change signatures in Gmail…' : mine ? 'Set up a signature in Gmail…' : 'No signature yet: set one up in Gmail…', run: openGmailSignatures },
     ]);
   }, 'word');
-  const formatTools = [
+  const styles = [
     tool('Bold', 'B', () => fmt('bold'), 'b'), tool('Italic', 'I', () => fmt('italic'), 'i'),
     tool('Underline', 'U', () => fmt('underline'), 'u'),
     tool('Bulleted list', '•', () => fmt('insertUnorderedList')), tool('Numbered list', '1.', () => fmt('insertOrderedList')),
-    el('span', { class: 'sep' }),
-    tool('Attach files', 'Attach file', () => picker.click(), 'word'), tool('Insert link', 'Insert link', linkTool, 'word'),
-    tool('Emoji', '😊', () => { emojiPop.hidden = !emojiPop.hidden; }),
-    sigBtn,
   ];
+  const attachBtn = tool('Attach files', 'Attach file', () => picker.click(), 'word'), linkBtn = tool('Insert link', 'Insert link', linkTool, 'word');
+  const emojiBtn = tool('Emoji', '😊', () => { emojiPop.hidden = !emojiPop.hidden; });
+  const formatTools = [...styles, el('span', { class: 'sep' }), attachBtn, linkBtn, emojiBtn, sigBtn];
   return {
     editor, chips, emojiPop, picker, files, formatTools, takeDrops,
+    tools: { styles, attach: attachBtn, link: linkBtn, emoji: emojiBtn, sig: sigBtn },   // one by one, for New message's own layout
     isEmpty: () => !editor.innerText.trim() && !files.length && !links.length,
     content: () => {
       autoLink(editor, false);
@@ -6762,7 +6764,8 @@ function openCompose(draft = null) {
       toast('Draft saved');
     },
   };
-  const send = el('button', { type: 'button', class: 'primary' }, 'Send');
+  const sendWord = el('span', {}, 'Send');
+  const send = el('button', { type: 'button', class: 'primary compose-send' }, [icon('send'), sendWord]);
   send.addEventListener('click', async () => {
     if (!to.value.trim() && !cc.value.trim() && !bcc.value.trim()) { to.focus(); return; }
     if (rich.notReady()) { toast(rich.notReady()); return; }
@@ -6774,10 +6777,10 @@ function openCompose(draft = null) {
       rich.editor.contentEditable = 'true';
       fields.forEach((f) => { f.readOnly = false; });
       send.disabled = false;
-      send.textContent = 'Send';
+      sendWord.textContent = 'Send';
     };
     const go = async () => {
-      send.textContent = 'Sending…';
+      sendWord.textContent = 'Sending…';
       try {
         await shareDriveFiles(rich.driveIds(), h);
         await sendMail(h, c.text, null, { html: c.html, files: c.files });
@@ -6812,14 +6815,24 @@ function openCompose(draft = null) {
   });
   const reader = $('#reader');
   const dictation = dictationTools(rich.editor);
+  // Laid out like Paul's picture (2026-12-18): boxed fields, the message filling the window, Send with the
+  // text styles on one row and Attach file / Insert link / Emoji / Signature below. Dictation stays in the
+  // boxes themselves, a square mic at the right of Subject and in the message's lower right corner.
+  const t = rich.tools;
+  t.attach.prepend(icon('clip')); t.link.prepend(icon('link'));
+  t.emoji.replaceChildren(icon('smile'), 'Emoji'); t.emoji.classList.add('word');
   const box = el('div', { class: 'compose' }, [
     toRow, ccBox, bccBox, el('div', { class: 'compose-subject' }, [subject, textDictation(subject)]), el('div', { class: 'reply-frame' }, [rich.editor, dictation.center]), rich.chips, rich.emojiPop,
-    el('div', { class: 'reply-tools' }, [send, el('span', { class: 'sep' }), ...rich.formatTools, dictation.toolbar]), rich.picker,
+    el('div', { class: 'reply-tools compose-tools' }, [send, ...t.styles]),
+    el('div', { class: 'reply-tools compose-tools' }, [t.attach, t.link, t.emoji, t.sig]), rich.picker,
   ]);
   // Filling in To (with its suggestions) and Subject comes first here, so those leave the big microphone in place.
   rich.takeDrops(box);
   box.addEventListener('pointerdown', (e) => { if (!e.target.closest('input, .to-wrap')) dictation.dismiss(e.target); });
-  reader.replaceChildren(readerHead(draft ? 'Draft' : 'New message'), box);
+  const head = readerHead(draft ? 'Draft' : 'New message');
+  head.classList.add('compose-head');
+  head.querySelector('.reader-close .esc-hint').textContent = 'Close';   // Esc still closes it
+  reader.replaceChildren(head, box);
   reader.hidden = false; barMeasure();
   attachContactSuggest(to); attachContactSuggest(cc); attachContactSuggest(bcc);
   state.replyDraft = me;

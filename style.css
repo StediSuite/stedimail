@@ -1897,3 +1897,46 @@ html.light #reader-actions { --label-stroke: var(--border); }
 
 /* Card label text a little larger, letters slightly further apart (Paul, 2026-12-18; was 13.3px, normal). */
 .card .card-label { font-size: 14.5px; letter-spacing: .03em; font-weight: 500; }   /* 500: as bright as the unread emails (Paul 12-18; 300 looked grey) */
+
+/* New message laid out like Paul's picture (2026-12-18): Full / Close as word buttons, boxed To / Subject /
+   Message, Cc and Bcc as buttons, the message filling the window, Send + text styles on one row and
+   Attach file / Insert link / Emoji / Signature on the next. Dictation: square mics right-justified in the
+   Subject box and in the message's lower right corner (no mic on the toolbar). */
+.compose-head { align-items: center; padding-top: .7rem; padding-bottom: .7rem; }
+.compose-head h2 { font-size: 1.1rem; }
+.compose-head .reader-widen, .compose-head .reader-close { flex-direction: row; gap: 6px; min-height: 36px; height: 36px; min-width: 0;
+  padding: 0 12px; border: 1px solid var(--bar-muted); border-radius: 6px; }
+.compose-head .reader-widen svg { width: 18px; height: 18px; margin: 0; }
+.compose-head .reader-close svg { width: 14px; height: 14px; }
+.compose-head .esc-hint { font: 600 14px/1 'IBM Plex Sans', system-ui, sans-serif; letter-spacing: 0; opacity: 1; }
+.compose-head .widen-word { display: inline-block; text-transform: lowercase; }
+.compose-head .widen-word::first-letter { text-transform: uppercase; }
+.reader:has(> .compose) { padding-bottom: 1rem; }
+.compose { flex: 1; min-height: 0; gap: 10px; }
+.compose input { height: 38px; min-height: 0; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; padding-left: 12px; }
+.compose .reply-ccbcc-wrap { gap: 8px; margin-left: 4px; }
+.compose .reply-ccbcc { min-height: 0; height: 38px; min-width: 42px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px;
+  color: var(--text); text-decoration: none; font-weight: 600; }
+.compose .reply-ccbcc:hover { border-color: var(--accent); background: var(--col); }
+.compose .reply-frame { flex: 1; min-height: 220px; display: flex; }
+.compose .reply-editor { flex: 1; min-height: 0; max-height: none; padding: 12px; padding-bottom: 44px; }
+/* the square mics */
+.compose .compose-subject .dictate-small, .compose .reply-frame .dictate-center {
+  width: 30px; height: 30px; min-height: 0; border: 1px solid var(--muted); border-radius: 6px; aspect-ratio: auto;
+  color: var(--text); background: transparent; }
+.compose .compose-subject .dictate-small { top: 50%; bottom: auto; right: 4px; transform: translateY(-50%); }
+.compose .reply-frame .dictate-center { top: auto; left: auto; right: 8px; bottom: 8px; transform: none; }
+.compose .compose-subject .dictate-small svg, .compose .reply-frame .dictate-center svg { width: 17px; height: 17px; }
+.compose .compose-subject .dictate-small:hover, .compose .reply-frame .dictate-center:hover { background: var(--col); border-color: var(--accent); }
+.compose .compose-subject .dictate-small.listening, .compose .reply-frame .dictate-center.listening { background: #d93025; border-color: #d93025; color: #fff; }
+/* the two tool rows */
+.compose .compose-tools { gap: 8px; }
+.compose .compose-tools .tool { height: 36px; min-height: 0; border: 1px solid var(--border); border-radius: 6px; }
+.compose .compose-tools .tool.word { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; font-weight: 600; font-size: .9rem; }
+.compose .compose-tools .tool.word svg { width: 16px; height: 16px; margin: 0; fill: currentColor; }
+.compose .compose-send { display: inline-flex; align-items: center; gap: 6px; height: 36px; min-height: 0; padding: 0 16px; margin-right: 12px; font-weight: 600; }
+.compose .compose-send svg { width: 16px; height: 16px; fill: currentColor; }
+/* the boxes' and buttons' edges a step brighter than --border in Dark, as the open email's buttons (so the empty boxes show) */
+.compose { --compose-stroke: var(--border); }
+html:not(.light) .compose { --compose-stroke: color-mix(in srgb, var(--border) 80%, #fff); }
+.compose input:not(:focus), .compose .reply-editor:not(:focus), .compose .reply-ccbcc, .compose .compose-tools .tool { border-color: var(--compose-stroke); }
