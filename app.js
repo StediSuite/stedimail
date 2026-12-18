@@ -4485,22 +4485,22 @@ function renderActions(box, id) {
     href: `https://mail.google.com/mail/?authuser=${encodeURIComponent(state.me)}#all/${id}`,
     target: '_blank', rel: 'noopener',
   }, 'Open in Gmail');
+  // Promotions: Gmail's Promotions category, off the board (Paul, 2026-12-18).
+  const promo = (() => {
+    const inPromo = t?.labels?.has('CATEGORY_PROMOTIONS') && !t.labels.has('INBOX');
+    const b = el('button', { class: 'move-promo' + (inPromo ? ' current' : '') }, 'Promotions');
+    b.disabled = !!inPromo;
+    b.addEventListener('click', () => moveToPromotions(id));
+    return b;
+  })();
   box.replaceChildren(
     el('span', { class: 'label' }, 'Move to'),
-    ...cols.map((c, i) => {
+    ...cols.flatMap((c, i) => {
       const b = el('button', { class: i === current ? 'current' : null }, c.name);
       b.disabled = i === current;
       b.addEventListener('click', () => moveWithUndo(id, i));
-      return b;
+      return i === 0 ? [b, promo] : [b];      // Promotions right of Inbox: both are Gmail's own (Paul, 2026-12-18)
     }),
-    // Promotions after the columns (Paul, 2026-12-18): Gmail's Promotions category, off the board.
-    (() => {
-      const inPromo = t?.labels?.has('CATEGORY_PROMOTIONS') && !t.labels.has('INBOX');
-      const b = el('button', { class: 'move-promo' + (inPromo ? ' current' : '') }, 'Promotions');
-      b.disabled = !!inPromo;
-      b.addEventListener('click', () => moveToPromotions(id));
-      return b;
-    })(),
     // The email's labels, each with an ✕ to take it out, pushed to the right end of the Move to row: the empty
     // space above Unsubscribe (Paul, 2026-12-18). Column labels aren't listed: Move to already handles those.
     ...readerLabelChips(id),
