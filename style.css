@@ -1860,3 +1860,7 @@ html:not(.light) .card:not(.unread):not(.task-card) .body { color: oklch(from co
 .not-spam-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .24); border-color: rgba(255, 255, 255, .53); }
 html.light .not-spam-btn { background: rgba(0, 0, 0, .06); border-color: rgba(0, 0, 0, .22); }
 html.light .not-spam-btn:hover:not(:disabled) { background: rgba(0, 0, 0, .11); border-color: rgba(0, 0, 0, .4); }
+
+/* The open email's message boxes: a very thin white stroke in Dark, a very thin black one in Light (Paul, 2026-12-18). */
+#reader .message { border: 1px solid rgba(255, 255, 255, .7); }
+html.light #reader .message { border-color: rgba(0, 0, 0, .7); }
