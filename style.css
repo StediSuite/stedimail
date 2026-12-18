@@ -1845,6 +1845,8 @@ html:not(.light) .card:not(.unread):not(.task-card) .body { color: oklch(from co
 
 /* The open email's labels, right-justified at the end of the Move to row (above Unsubscribe), each with an ✕ (Paul, 2026-12-18). */
 #reader-actions .reader-labels { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; align-items: center; align-self: center; margin-left: auto; }
+/* On a line of its own: moved 16px lower without moving anything else (top margin given back below). */
+#reader-actions .reader-labels.own-line { margin-top: 16px; margin-bottom: -16px; }
 #reader-actions .reader-label { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 2px 0 10px;
   border-radius: 6px; background: rgba(127, 127, 127, .16); color: var(--text); font-size: .9rem; white-space: nowrap; }
 #reader-actions .reader-label-x { width: 26px; height: 26px; min-height: 26px; padding: 0; border: 0; border-radius: 4px;

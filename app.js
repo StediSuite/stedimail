@@ -4458,7 +4458,17 @@ function renderActions(box, id) {
     // Unsubscribe sits right after "Open in Gmail" (Paul, 2026-11-03), kept when this row is redrawn.
     ...(state.unsub?.id === id ? [state.unsub.el] : []),
   );
+  requestAnimationFrame(() => markLabelsOwnLine(box));
 }
+
+// When the labels wrap onto a line of their own, they sit lower on it: the gap above them as big as the one
+// below them was, and the gap below as small as the one above was (Paul, 2026-12-18). style.css .own-line.
+function markLabelsOwnLine(box) {
+  const labels = box?.querySelector('.reader-labels');
+  const first = box?.querySelector('button');
+  if (labels && first) labels.classList.toggle('own-line', labels.offsetTop > first.offsetTop + first.offsetHeight);
+}
+addEventListener('resize', () => markLabelsOwnLine(document.getElementById('reader-actions')));
 
 const GMAIL_SHOWN_LABELS = [
   { id: 'INBOX', name: 'Inbox' }, { id: 'IMPORTANT', name: 'Important' },
