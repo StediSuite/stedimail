@@ -6972,7 +6972,8 @@ function applyBaseColors(preset) {
 function shareColors() {
   const st = extStorage();
   if (!st) return;
-  const pack = (theme) => { const c = baseColorsFor(theme); return { page: c['--bg'], side: c['--side'], card: c['--panel'], line: c['--border'] }; };
+  // hi: the drag highlight (drop line, label target) in the chosen colour, as in Mail and Tasks (Paul, 2026-12-18)
+  const pack = (theme) => { const c = baseColorsFor(theme); return { page: c['--bg'], side: c['--side'], card: c['--panel'], line: c['--border'], hi: c['--hi'] }; };
   st.local.set({ stediColors: { light: pack('light'), dark: pack('dark') } }).catch(() => {});
 }
 
