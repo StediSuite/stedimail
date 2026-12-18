@@ -4551,7 +4551,9 @@ function markLabelsOwnLine(box) {
   labels.classList.remove('own-line', 'shared-line');   // measured where it sits without either shift
   const top = labels.offsetTop, bottom = top + labels.offsetHeight;
   const shared = [...box.querySelectorAll(':scope > button')].some((b) => b.offsetTop < bottom && b.offsetTop + b.offsetHeight > top && b.offsetTop < box.querySelector('.row-break').offsetTop);
-  labels.classList.add(shared ? 'shared-line' : 'own-line');
+  // On the first row, beside the Move to buttons, they stay level with them.
+  if (!shared) labels.classList.add('own-line');
+  else if (top > first.offsetTop + first.offsetHeight) labels.classList.add('shared-line');
 }
 addEventListener('resize', () => markLabelsOwnLine(document.getElementById('reader-actions')));
 

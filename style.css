@@ -1871,3 +1871,10 @@ html.light .not-spam-btn:hover:not(:disabled) { background: rgba(0, 0, 0, .11); 
 body:not(.reader-pop) #reader.reader, body:not(.reader-pop) #reader-resize { top: calc(var(--bar-bottom, 0px) + 2px); }
 body.reader-pop #reader.reader { border-radius: 14px; }
 html.light #reader.reader { border-color: rgba(0, 0, 0, .4); }
+
+/* Label buttons in the open email (Move to, and the email's own labels): a slightly lighter stroke, the same
+   on both (Paul, 2026-12-18). Dark only: Light's stroke is already pale. */
+#reader-actions { --label-stroke: color-mix(in srgb, var(--border) 86%, #fff); }
+html.light #reader-actions { --label-stroke: var(--border); }
+#reader-actions > button:not(.icon-btn):not(.current) { border-color: var(--label-stroke); }
+#reader-actions .reader-label { border: 1px solid var(--label-stroke); box-sizing: border-box; }
