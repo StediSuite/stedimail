@@ -8521,7 +8521,7 @@ function openTaskDialog(opts = {}) {
   const title = el('input', { value: t.title, 'aria-label': 'What is the task?', placeholder: 'What is the task?' });
   // A small square mic inside the name box, right side, as on an email's Subject (Paul, 2026-12-11).
   const titleBox = el('div', { class: 'task-title-box' }, [title, textDictation(title)]);
-  const notes = el('textarea', { rows: '3', placeholder: 'Outline: what needs doing', 'aria-label': 'Outline' });
+  const notes = el('textarea', { rows: '3', placeholder: 'What needs doing', 'aria-label': 'Outline' });
   notes.value = t.notes || '';
   // The outline's links, clickable under the box (a text box can't hold live links) (Paul, 2026-11-08).
   const outlineLinks = el('div', { class: 'outline-links' });
@@ -8532,7 +8532,16 @@ function openTaskDialog(opts = {}) {
   people.value = (t.people || []).map((p) => (p.name ? `${p.name} <${p.addr}>` : p.addr)).join(', ') + ((t.people || []).length ? ', ' : '');
   const peopleBox = el('div', {}, people);
   const due = el('input', { type: 'date', value: t.due || '', 'aria-label': 'Date' });
-  const time = el('input', { type: 'time', value: t.dueTime || '', 'aria-label': 'Time' });
+  // A click anywhere in the date opens the calendar at once (Paul, 2026-12-18); picking a day closes it.
+  due.addEventListener('click', () => { try { due.showPicker(); } catch {} });
+  // The time is a list to pick from, every 15 minutes (Paul, 2026-12-18): Chrome's own time box had no clear
+  // way to finish. One click on a time and it's done. A time saved earlier off the 15 minutes stays in the list.
+  const timeLabel = (v) => new Date(`2000-01-01T${v}`).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const times = [];
+  for (let m = 0; m < 1440; m += 15) times.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+  if (t.dueTime && !times.includes(t.dueTime)) { times.push(t.dueTime); times.sort(); }
+  const time = el('select', { 'aria-label': 'Time', class: 'time-pick' }, [el('option', { value: '' }, 'No time'),
+    ...times.map((v) => el('option', { value: v, selected: v === t.dueTime ? '' : null }, timeLabel(v)))]);
   const alarm = el('select', { 'aria-label': 'Alarm' }, TASK_ALARMS.map(([v, label]) =>
     el('option', { value: v == null ? '' : String(v), selected: (t.alarm ?? null) === v ? '' : null }, label)));
   const start = el('input', { type: 'date', value: t.start || '', 'aria-label': 'Start date' });
@@ -8575,9 +8584,9 @@ function openTaskDialog(opts = {}) {
     el('div', { class: 'field' }, [el('span', {}, 'Outline'), el('div', { class: 'outline-wrap' }, [notes, textDictation(notes)]), outlineLinks]),
     el('div', { class: 'field' }, [el('span', {}, 'People'), peopleBox]),
     // Empty means no due date; no button needed for it (Paul, 2026-11-08).
-    el('div', { class: 'field' }, [el('span', {}, 'When (leave empty for no due date)'), el('div', { class: 'color-row' }, [due, time])]),
-    el('label', {}, ['Alarm', alarm]),
-    project && !opts.fromList ? el('label', {}, ['Project', project]) : null,
+    el('div', { class: 'field' }, [el('span', {}, ['When ', el('span', { class: 'field-note' }, '(leave empty for no due date)')]), el('div', { class: 'color-row' }, [due, time])]),
+    // Alarm and Project side by side (Paul's picture, 2026-12-18)
+    el('div', { class: 'pair-row' }, [el('label', {}, ['Alarm', alarm]), project && !opts.fromList ? el('label', {}, ['Project', project]) : el('span')]),
     editing ? el('div', { class: 'field' }, [el('span', {}, 'Start (for the Timeline)'), start]) : null,
     inMailRow,
     msg,

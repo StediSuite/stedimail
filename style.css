@@ -1940,3 +1940,27 @@ html.light #reader-actions { --label-stroke: var(--border); }
 .compose { --compose-stroke: var(--border); }
 html:not(.light) .compose { --compose-stroke: color-mix(in srgb, var(--border) 80%, #fff); }
 .compose input:not(:focus), .compose .reply-editor:not(:focus), .compose .reply-ccbcc, .compose .compose-tools .tool { border-color: var(--compose-stroke); }
+
+/* New task / Task laid out like Paul's picture (2026-12-18): small bold labels, edges that show, Alarm and
+   Project side by side, square mics in the lower right corner of the name and Outline boxes. */
+dialog.task-edit { --task-stroke: var(--border); }
+html:not(.light) dialog.task-edit { --task-stroke: color-mix(in srgb, var(--border) 80%, #fff); }
+dialog.task-edit h2 { font-size: 1.15rem; margin-bottom: .7rem; }
+dialog.task-edit label, dialog.task-edit .field { font-size: 13px; gap: 6px; margin-bottom: 12px; }
+dialog.task-edit .field-note { font-weight: 400; color: var(--muted); }
+dialog.task-edit input:not([type="checkbox"]), dialog.task-edit select, dialog.task-edit textarea { font-size: 14px; font-weight: 400;
+  border: 1px solid var(--task-stroke); padding-left: 12px; }
+dialog.task-edit input:focus, dialog.task-edit select:focus, dialog.task-edit textarea:focus { border-color: var(--accent); }
+dialog.task-edit textarea { resize: none; padding: 10px 44px 10px 12px; }
+dialog.task-edit input[type="date"] { cursor: pointer; }
+dialog.task-edit .pair-row { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+dialog.task-edit .pair-row > label { min-width: 0; }
+dialog.task-edit .color-row > * { flex: 1; min-width: 0; }
+/* the square mics, lower right */
+dialog.task-edit .task-title-box .dictate-small, dialog.task-edit .outline-wrap .dictate-small {
+  top: auto; bottom: 4px; right: 4px; transform: none; width: 28px; height: 28px; min-height: 0; aspect-ratio: auto;
+  border: 1px solid var(--muted); border-radius: 6px; color: var(--text); background: transparent; }
+dialog.task-edit .outline-wrap .dictate-small { bottom: 8px; right: 8px; }
+dialog.task-edit .task-title-box .dictate-small svg, dialog.task-edit .outline-wrap .dictate-small svg { width: 17px; height: 17px; }
+dialog.task-edit .task-title-box .dictate-small:hover, dialog.task-edit .outline-wrap .dictate-small:hover { background: var(--col); border-color: var(--accent); }
+dialog.task-edit .dictate-small.listening, dialog.task-edit .dictate-small.listening:hover { background: #d93025; border-color: #d93025; color: #fff; }
