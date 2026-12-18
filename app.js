@@ -4452,9 +4452,40 @@ function renderActions(box, id) {
     ])),
     // Open in Gmail back on the row as a plain link, not in ⋮ (Paul, 2026-12-06).
     gmail,
+    // The email's own labels just right of Open in Gmail, each with an ✕ to take it out (Paul, 2026-12-18).
+    // Column labels aren't listed: Move to above already handles those.
+    ...readerLabelChips(id),
     // Unsubscribe sits right after "Open in Gmail" (Paul, 2026-11-03), kept when this row is redrawn.
     ...(state.unsub?.id === id ? [state.unsub.el] : []),
   );
+}
+
+// The thread's own Gmail labels (not StediMail's hidden ones, not the board's column labels), as chips.
+function readerLabelChips(id) {
+  const t = state.threads.get(id);
+  if (!t?.labels) return [];
+  const mine = folderLabels().filter((l) => t.labels.has(l.id));
+  if (!mine.length) return [];
+  return [el('span', { class: 'reader-labels' }, mine.map((l) => {
+    const x = el('button', { class: 'reader-label-x', title: `Remove “${l.name}”`, 'aria-label': `Remove label ${l.name}` }, '✕');
+    x.addEventListener('click', () => removeThreadLabel(id, l));
+    return el('span', { class: 'reader-label' }, [el('span', { class: 'reader-label-name' }, l.name), x]);
+  }))];
+}
+
+async function removeThreadLabel(id, l) {
+  const t = state.threads.get(id);
+  const change = async (on) => {
+    await api(`/threads/${id}/modify`, { method: 'POST', body: on ? { addLabelIds: [l.id] } : { removeLabelIds: [l.id] } });
+    if (t) { if (on) t.labels.add(l.id); else t.labels.delete(l.id); }
+    assign(columns()); render(); refreshReaderActions(id);
+  };
+  try {
+    await change(false);
+    toast(`Removed from “${l.name}”`, { label: 'Undo', run: () => change(true).catch((e) => {
+      if (!(e instanceof AuthError)) toast('Could not put the label back: ' + e.message);
+    }) });
+  } catch (e) { if (!(e instanceof AuthError)) toast('Could not remove the label: ' + e.message); }
 }
 
 const EMOJI = '😀 😂 😊 😍 🙂 😉 😎 🤔 😢 😮 👍 👎 👏 🙏 💪 👋 ❤️ 🎉 ✅ ❌ ⭐ 🔥 💡 📎'.split(' ');

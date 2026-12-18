@@ -1842,3 +1842,11 @@ html:not(.light) .card:not(.unread):not(.task-card) .body { color: oklch(from co
 .reply-frame .dictate-center:hover { background: var(--col); border-color: var(--accent); }   /* blue on hover, like every other button (Paul, 2026-12-17) */
 .reply-frame .dictate-center svg, dialog.task-edit .outline-wrap .dictate-small svg, dialog.report .outline-wrap .dictate-small svg { width: 17px; height: 17px; }
 .reply-frame .dictate-center.listening, .reply-frame .dictate-center.listening:hover { background: #d93025; border-color: #d93025; color: #fff; }
+
+/* The open email's labels, right of Open in Gmail, each with an ✕ (Paul, 2026-12-18). */
+#reader-actions .reader-labels { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; align-self: center; margin-right: .6rem; }
+#reader-actions .reader-label { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 2px 0 10px;
+  border-radius: 6px; background: rgba(127, 127, 127, .16); color: var(--text); font-size: .9rem; white-space: nowrap; }
+#reader-actions .reader-label-x { width: 26px; height: 26px; min-height: 26px; padding: 0; border: 0; border-radius: 4px;
+  background: transparent; color: var(--muted); font-size: 1rem; line-height: 1; cursor: pointer; }
+#reader-actions .reader-label-x:hover { background: rgba(127, 127, 127, .22); color: var(--text); border: 0; }
