@@ -4171,6 +4171,12 @@ function bodyFrame(m) {
       const before = frame.style.height;
       frame.style.minHeight = '0';
       frame.style.height = '0';
+      // A wide email (a fixed 600-700px company email in the narrow side panel) shrinks to fit the box, as
+      // Gmail's phone app does, instead of running off the right edge (Paul, 2026-12-18). Ones that fit stay 1:1.
+      doc.body.style.zoom = '';
+      const wide = de.scrollWidth, room = de.clientWidth;
+      const padRight = parseFloat(doc.defaultView.getComputedStyle(doc.body).paddingRight) || 0;   // overflow leaves it out
+      if (wide > room + 1) doc.body.style.zoom = String(Math.max(0.4, room / (wide + padRight)));
       const height = de.scrollHeight;
       if (!height) { frame.style.height = before; frame.style.minHeight = holder.style.minHeight = ''; return; }
       frame.style.height = height + 'px';
@@ -4539,7 +4545,13 @@ function renderActions(box, id) {
 function markLabelsOwnLine(box) {
   const labels = box?.querySelector('.reader-labels');
   const first = box?.querySelector('button');
-  if (labels && first) labels.classList.toggle('own-line', labels.offsetTop > first.offsetTop + first.offsetHeight);
+  // Own line = no Move to button shares it. Sharing the Move to buttons' second row they line up with those
+  // buttons, not 16px lower (that put them down against Unsubscribe; Paul, 2026-12-18).
+  if (!labels || !first) return;
+  labels.classList.remove('own-line');                  // measured where it sits without the 16px
+  const top = labels.offsetTop, bottom = top + labels.offsetHeight;
+  const shared = [...box.querySelectorAll(':scope > button')].some((b) => b.offsetTop < bottom && b.offsetTop + b.offsetHeight > top && b.offsetTop < box.querySelector('.row-break').offsetTop);
+  labels.classList.toggle('own-line', !shared);
 }
 addEventListener('resize', () => markLabelsOwnLine(document.getElementById('reader-actions')));
 
