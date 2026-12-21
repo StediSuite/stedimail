@@ -1612,10 +1612,15 @@ function renderSidebar() {
     const c = (f.countLabel || f.label) && counts[f.countLabel || f.label];
     const n = !c ? 0 : f.count === 'total' ? c.messagesTotal : f.count === 'unread' ? c.threadsUnread : 0;
     const active = f.board ? !state.search : state.folder === f.name;
-    return navItem(f.name, f.icon, n, active, () => (f.board ? clearSearch() : runSearch('', f)),
+    const row = navItem(f.name, f.icon, n, active, () => (f.board ? clearSearch() : runSearch('', f)),
       f.board ? null : (anchor) => openFolderMenu(anchor, f), null, navDropHandler(f));
+    // The update time sits inside the Inbox row, left of the unread count: "↓ 10:58 AM" (Paul, 2026-12-21;
+    // it used to be a line above Inbox, which pushed the folders down).
+    if (f.board) { row.classList.add('has-status'); row.firstChild.insertBefore($('#status'), row.firstChild.querySelector('.n')); }
+    return row;
   };
   const shownFolders = FOLDERS.filter((f) => f.board || !hiddenFolders.has(f.name));
+
   const moreFolders = FOLDERS.filter((f) => !f.board && hiddenFolders.has(f.name));
 
   const unreadOf = (l) => counts[l.id]?.threadsUnread || 0;
@@ -1630,7 +1635,6 @@ function renderSidebar() {
   add.addEventListener('click', () => createLabel(''));
 
   nav.replaceChildren(...[ // null = a toggle that isn't needed; replaceChildren would print it as "null"
-    $('#status'),   // "Updated …" at the top of the folder list, under the title bar (Paul, 2026-12-17)
     ...shownFolders.map(folderRow),
     ...(state.navMore ? moreFolders.map(folderRow) : []),
     moreFolders.length ? navToggle(state.navMore, () => { state.navMore = !state.navMore; store.set('navMore', state.navMore); renderSidebar(); }) : null,
@@ -2202,7 +2206,7 @@ async function loadBoard() {
     render();
     if (newMail) bringInboxToTop();
     state.lastLoad = Date.now();
-    setStatus('Updated ' + dateLabel(Date.now()));
+    setStatus(null, Date.now());
     await loadCounts();
   } catch (e) {
     if (!(e instanceof AuthError)) toast('Could not load mail: ' + e.message);
@@ -3168,7 +3172,18 @@ function cardWhen(ms) {
   return d.toLocaleString([], opts);
 }
 
-function setStatus(text) { $('#status').textContent = text; }
+// setStatus('') clears it; setStatus(text) shows a progress word ("Loading…"); setStatus(null, ms) shows the
+// update time as a small down arrow + time (Paul, 2026-12-21: arrow instead of the word "Updated").
+function setStatus(text, updatedAt) {
+  const s = $('#status');
+  if (updatedAt) {
+    const t = dateLabel(updatedAt);
+    s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4h2v12l5.5-5.5 1.4 1.4L12 19.8l-7.9-7.9 1.4-1.4L11 16z"/></svg>';
+    s.append(t);
+    s.title = 'Updated ' + t;
+    s.setAttribute('aria-label', 'Updated ' + t);
+  } else { s.textContent = text; s.title = text; s.removeAttribute('aria-label'); }
+}
 
 let toastTimer;
 // Standard undo (Paul, 2026-11-03): every change whose message offers Undo also goes on this list, so it

@@ -1578,9 +1578,13 @@ html:not(.light) .bar .search-box input { background: rgba(0,0,0,.28); border-co
 .nav-demo .nav-main { min-height: 36px; border-radius: 6px; }
 .nav-cleanup { margin-top: 6px; }
 .nav-head { padding: 10px 6px 6px 12px; }
-/* "Updated …": first thing in the folder list, under the title bar */
-.sidebar > #status { display: block; padding: 2px 12px 8px; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sidebar > #status:empty { display: none; }
+/* Update time inside the Inbox row, just right of "Inbox" (8px), so it reads as Inbox's: "Inbox ↓ 10:58 AM"
+   (Paul, 2026-12-21). "Inbox" never shrinks; in a narrow folder list the time gives way. */
+.nav-item.has-status .nav-name { flex: none; }
+.nav-main #status { display: inline-flex; align-items: center; justify-content: flex-start; gap: 1px; flex: 1 1 0; min-width: 0;
+  margin: 0 -6px 0 -4px; font-size: 11.5px; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.nav-main #status:empty { display: none; }
+.nav-main #status svg { width: 11px; height: 11px; flex: none; fill: currentColor; }
 /* Board, columns, cards */
 .board { gap: 10px; padding: 10px; }
 .column { flex: 1 0 268px; max-width: 380px; border-radius: 8px; border: 1px solid var(--border); }
