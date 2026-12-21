@@ -1,0 +1,50 @@
+# Paul's comments on a fix page reach the report bot (Paul, 2026-12-21: "I need a way to interact with the
+# Claude bot when I'm not at a computer"). The bot only works on the report issue in StediSuite/stedisuite;
+# a comment (or an email reply) on a claude/report-N pull request here starts it there, and it answers on
+# the report (its email conversation).
+# Who counts as Paul: GitHub's own author_association (OWNER or MEMBER of the StediSuite org), never words
+# in the comment. Everyone else's comments are ignored. The bot checks the comment again itself.
+# RELEASE_TRIGGER: fine-grained token "StediSuite release trigger", stedisuite repo only, Actions read/write.
+name: Pass Paul's fix-page comments to the report bot
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  pull_request_review_comment:
+    types: [created]
+
+jobs:
+  relay:
+    if: >-
+      (github.event_name != 'issue_comment' || github.event.issue.pull_request) &&
+      (github.event.comment.user.type || github.event.review.user.type) != 'Bot' &&
+      contains(fromJSON('["OWNER","MEMBER"]'), github.event.comment.author_association || github.event.review.author_association) &&
+      (github.event.comment.body || github.event.review.body) != '' &&
+      !contains(github.event.comment.body || github.event.review.body, '<!-- no-claude -->')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TRIGGER: ${{ secrets.RELEASE_TRIGGER }}
+          PR: ${{ github.event.issue.number || github.event.pull_request.number }}
+          ID: ${{ github.event.comment.id || github.event.review.id }}
+          KIND: ${{ github.event_name }}
+        run: |
+          head=$(gh pr view "$PR" -R "$GITHUB_REPOSITORY" --json headRefName -q .headRefName)
+          case "$head" in claude/report-[0-9]*) ;; *) echo "Not a report fix ($head)."; exit 0 ;; esac
+          issue=${head#claude/report-}
+          case "$KIND" in
+            issue_comment) api="repos/$GITHUB_REPOSITORY/issues/comments/$ID" ;;
+            pull_request_review_comment) api="repos/$GITHUB_REPOSITORY/pulls/comments/$ID" ;;
+            *) api="repos/$GITHUB_REPOSITORY/pulls/$PR/reviews/$ID" ;;
+          esac
+          [ -n "$TRIGGER" ] || { echo "No RELEASE_TRIGGER secret."; exit 1; }
+          GH_TOKEN=$TRIGGER gh workflow run claude-report.yml -R StediSuite/stedisuite --ref main \
+            -f issue="$issue" -f fix_comment="$api"
+          gh pr comment "$PR" -R "$GITHUB_REPOSITORY" --body "Passed to the report bot. It answers in a few minutes on [report #$issue](https://github.com/StediSuite/stedisuite/issues/$issue), in that report's email conversation.
+          <!-- no-claude -->"

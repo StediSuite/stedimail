@@ -9530,6 +9530,8 @@ function wireUi() {
 // sign-in already includes that Drive area (it does once StediTask has been connected to Google).
 const SETUP_FILE = 'stedisuite-setup.json';
 const extStorage = () => (location.protocol === 'chrome-extension:' && globalThis.chrome?.storage) || null;
+// Website only: point people to the extension (Paul, 2026-12-21).
+if (location.protocol !== 'chrome-extension:') document.getElementById('ext-notice')?.removeAttribute('hidden');
 
 // Picture names in Notes live in the extension's own storage ('img:…' and the waiting list).
 async function notesSetup() {

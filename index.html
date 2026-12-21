@@ -9,14 +9,19 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=20261218145304">
+<link rel="stylesheet" href="style.css?v=20261221111545">
 <script src="https://accounts.google.com/gsi/client" async></script>
-<script src="google-api.js?v=20261218145304"></script>
-<script src="theme.js?v=20261218145304"></script>
-<script src="pagemap.js?v=20261218145304" defer></script>
-<script src="app.js?v=20261218145304" defer></script>
+<script src="google-api.js?v=20261221111545"></script>
+<script src="theme.js?v=20261221111545"></script>
+<script src="pagemap.js?v=20261221111545" defer></script>
+<script src="app.js?v=20261221111545" defer></script>
 </head>
 <body>
+<!-- Website only (Paul, 2026-12-21): people still using stedimail.com are sent to the extension. app.js shows it. -->
+<div id="ext-notice" class="ext-notice" hidden>
+  <span>StediMail now lives in the StediSuite extension, for Chrome and Edge. Please use it instead of this website.</span>
+  <a class="ext-notice-get" href="https://chromewebstore.google.com/detail/stedisuite/bpggoldcgapchjopddgilgiekjcpjgfp" target="_blank" rel="noopener">Get the extension</a>
+</div>
 <header class="bar">
   <div class="bar-side">
   <button id="btn-menu" class="menu-btn" title="Show or hide folders" aria-label="Show or hide folders" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
