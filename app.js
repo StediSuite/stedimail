@@ -1630,7 +1630,6 @@ function renderSidebar() {
   add.addEventListener('click', () => createLabel(''));
 
   nav.replaceChildren(...[ // null = a toggle that isn't needed; replaceChildren would print it as "null"
-    $('#status'),   // "Updated …" at the top of the folder list, under the title bar (Paul, 2026-12-17)
     ...shownFolders.map(folderRow),
     ...(state.navMore ? moreFolders.map(folderRow) : []),
     moreFolders.length ? navToggle(state.navMore, () => { state.navMore = !state.navMore; store.set('navMore', state.navMore); renderSidebar(); }) : null,
@@ -1644,6 +1643,7 @@ function renderSidebar() {
     ...shownLabels.map(labelRow),
     ...(state.labelsMore ? moreLabels.map(labelRow) : []),
     moreLabels.length ? navToggle(state.labelsMore, () => { state.labelsMore = !state.labelsMore; store.set('labelsMore', state.labelsMore); renderSidebar(); }) : null,
+    $('#status'),   // "Updated …" at the bottom of the folder list, in its own space so it never pushes the list (report #19)
   ].filter(Boolean));
 }
 

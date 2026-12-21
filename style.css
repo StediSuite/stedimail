@@ -1568,9 +1568,12 @@ html:not(.light) .bar .search-box input { background: rgba(0,0,0,.28); border-co
 .nav-demo .nav-main { min-height: 36px; border-radius: 6px; }
 .nav-cleanup { margin-top: 6px; }
 .nav-head { padding: 10px 6px 6px 12px; }
-/* "Updated …": first thing in the folder list, under the title bar */
-.sidebar > #status { display: block; padding: 2px 12px 8px; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sidebar > #status:empty { display: none; }
+/* "Updated …": last thing in the folder list, always in view at the bottom of the panel, with its own
+   fixed-height space (report #19: at the top it pushed the folders down). */
+.sidebar { display: flex; flex-direction: column; }
+.sidebar > * { flex-shrink: 0; }
+.sidebar > #status { display: block; position: sticky; bottom: -10px; margin: auto -10px -10px; flex-shrink: 0; padding: 0 22px; height: 32px; line-height: 32px;
+  box-sizing: border-box; background: var(--side, var(--panel)); font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Board, columns, cards */
 .board { gap: 10px; padding: 10px; }
 .column { flex: 1 0 268px; max-width: 380px; border-radius: 8px; border: 1px solid var(--border); }
