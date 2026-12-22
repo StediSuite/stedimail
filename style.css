@@ -1685,7 +1685,7 @@ html.light .nav-demo .nav-main:hover:not(:disabled) { background: rgba(0, 0, 0, 
   .card.bar-leaving:not(:hover):not(:has(:focus-visible)) > .card-bar { animation: card-bar-out .3s ease-in forwards; pointer-events: none; }
 }
 @keyframes card-bar-out { from { opacity: 1; } to { opacity: 0; } }
-/* Fade-in a little slower too: .16s → .24s (Paul, 2026-12-17) */
+/* Fade-in a little slower too: .16s → .24s (Paul, 2026-12-17); now .18s on the smooth-fade rule below (Paul, 2026-12-22) */
 @media (hover: hover) {
   .card:is(:hover, :has(:focus-visible)):not(:has(.card-label:focus)) > .card-bar { animation-duration: .24s; }
 }
@@ -1707,7 +1707,7 @@ html.light .nav-demo .nav-main:hover:not(:disabled) { background: rgba(0, 0, 0, 
     will-change: opacity; animation: none !important;
     opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s ease-in, visibility 0s linear .3s; }
   .card:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible)) > .card-bar {
-    opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; transition: opacity .24s ease-out, visibility 0s !important; }
+    opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; transition: opacity .18s ease-out, visibility 0s !important; }
   .card:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible), :has(.card-label:placeholder-shown)) > .card-bar .label-cell {
     position: relative !important; left: auto !important; bottom: auto !important; max-width: none !important; display: flex !important; }
   .card:not(:has(.card-label:focus)):is(:hover, :has(:focus-visible), :has(.card-label:placeholder-shown)) > .card-bar .card-label { height: 30px; }
