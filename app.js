@@ -8503,7 +8503,7 @@ function boardButtonLines(head, ...where) {
 
 function askChoice(message, answers, focus = answers.length - 1, { near = null, right = false } = {}) {
   return new Promise((resolve) => {
-    const dlg = el('dialog', { class: right ? 'ask ask-right' : 'ask', 'aria-label': message });
+    const dlg = el('dialog', { class: right ? 'ask ask-choice ask-right' : 'ask ask-choice', 'aria-label': message });
     let done = false;
     const finish = (key) => { if (done) return; done = true; dlg.close(); dlg.remove(); resolve(key); };
     // An answer without a label gets no button: it's only what Esc or a click outside means.

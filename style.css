@@ -1749,6 +1749,13 @@ html.light .nav-demo .nav-main:hover:not(:disabled) { background: rgba(0, 0, 0, 
   height: 36px; min-height: 0; width: auto; min-width: 0; padding: 0 12px; border-radius: 6px;
   font-size: 14px; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }
 dialog.ask.ask-right .ask-buttons button { min-width: 56px; }
+/* A question's buttons never squeeze their words out of the button: the box grows to fit them in one row, up to
+   the window's width, its question wrapping inside that width (Paul, 2026-12-22: Delete "…"? with "Delete from
+   Task board + Mail board" ran out of its button in the 460px box). On a very narrow window they wrap instead. */
+.ask-buttons { flex-wrap: wrap; }
+.ask-buttons button { flex-shrink: 0; }
+dialog.ask.ask-choice:not(.ask-right) { width: fit-content; min-width: min(460px, calc(100% - 32px)); max-width: calc(100% - 32px); }
+dialog.ask.ask-choice > p { contain: inline-size; }
 dialog.ask p { font-size: 15px; }
 dialog.ask.ask-right p { font-size: 16px; }
 /* New task / Task: every field the same 36px height, labels above */
