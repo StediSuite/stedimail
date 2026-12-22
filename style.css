@@ -433,29 +433,22 @@ dialog .field { display: flex; flex-direction: column; gap: .4rem; }
 .error:empty { display: none; }
 dialog h2 { margin: 0; }
 
-@media (max-width: 640px) {
-  .board { scroll-snap-type: x mandatory; }
-  .column { flex-basis: 85vw; scroll-snap-align: start; }
-  .bar h1 { display: none; }
-}
 
 /* Column resizing: grab handles at each column's top corners set one width for all columns. */
 .column { position: relative; }
 body.cols-sized .column { flex: 0 0 var(--col-w); max-width: none; width: var(--col-w); }
 /* A minimized column: a strip with its name running down it, letters' feet to the left. */
 .column h2 { user-select: none; }
-@media (min-width: 641px) {
-  .column.collapsed, body.cols-sized .column.collapsed { flex: 0 0 auto; width: auto; max-width: none; background: var(--bar-bg); overflow: hidden; }
-  .column.collapsed.drop { background: var(--drop); }
-  .column.collapsed > :not(h2), .column.collapsed h2 > * { display: none; }
-  /* …except the add-task button, under the column's name (Paul, 2026-11-08) */
-  .column.collapsed h2 > :not(.add-task-btn, .colname) { display: none !important; }   /* the boxed sort and ✕ too; the name stays */
-  .column.collapsed h2 > .colname { display: inline; overflow: visible; }
-  .column.collapsed h2 > .add-task-btn { display: inline-grid; writing-mode: horizontal-tb; margin-top: .4rem; }
-  .column.collapsed h2 { flex: 1; min-height: 0; margin: 0; padding: .7rem .3rem; writing-mode: vertical-rl; white-space: nowrap; background: transparent; color: var(--bar-text); }
-  .column.collapsed.drop h2 { color: var(--text); }
-  .column.collapsed.new-mail, .column.collapsed.new-mail h2 { background: #c62828; color: #fff; }
-}
+.column.collapsed, body.cols-sized .column.collapsed { flex: 0 0 auto; width: auto; max-width: none; background: var(--bar-bg); overflow: hidden; }
+.column.collapsed.drop { background: var(--drop); }
+.column.collapsed > :not(h2), .column.collapsed h2 > * { display: none; }
+/* …except the add-task button, under the column's name (Paul, 2026-11-08) */
+.column.collapsed h2 > :not(.add-task-btn, .colname) { display: none !important; }   /* the boxed sort and ✕ too; the name stays */
+.column.collapsed h2 > .colname { display: inline; overflow: visible; }
+.column.collapsed h2 > .add-task-btn { display: inline-grid; writing-mode: horizontal-tb; margin-top: .4rem; }
+.column.collapsed h2 { flex: 1; min-height: 0; margin: 0; padding: .7rem .3rem; writing-mode: vertical-rl; white-space: nowrap; background: transparent; color: var(--bar-text); }
+.column.collapsed.drop h2 { color: var(--text); }
+.column.collapsed.new-mail, .column.collapsed.new-mail h2 { background: #c62828; color: #fff; }
 .col-resize {
   position: absolute; top: -2px; width: 1rem; height: calc(39px + 1.6rem); z-index: 2; cursor: ew-resize; touch-action: none;
   border-radius: 6px; opacity: 0; transition: opacity .15s;
@@ -633,58 +626,18 @@ body.reader-resizing, body.reader-resizing * { cursor: ew-resize !important; use
 .card .delete-hint { margin-top: .35rem; font-size: .8rem; font-weight: 600; color: #e05555; }
 
 /* The search box may sit mid-window on its own row: suggestions wider than it stay centered under it. */
-@media (max-width: 640px) {
-  .search-box .suggest { left: 50%; transform: translateX(-50%); }
-}
 .bar.bar-wrap .search-box .suggest { left: 50%; transform: translateX(-50%); }
 /* No room left for the search box (at least 220px) between the two sides: it takes its own row, rather than
    shrinking away. Decided by barFit() in app.js from the buttons actually showing, not a fixed window width,
    so the space in the top row is used up first (Paul, 2026-12-03). */
-@media (min-width: 641px) {
-  .bar.bar-wrap { flex-wrap: wrap; row-gap: .5rem; }
-  .bar.bar-wrap .search-row-break { display: block; order: 9; flex: 0 0 100%; height: 0; }
-  .bar.bar-wrap .search-box { order: 10; flex: 0 1 360px; margin-inline: auto; }
-  .bar.bar-wrap .status { display: none; }
-}
+.bar.bar-wrap { flex-wrap: wrap; row-gap: .5rem; }
+.bar.bar-wrap .search-row-break { display: block; order: 9; flex: 0 0 100%; height: 0; }
+.bar.bar-wrap .search-box { order: 10; flex: 0 1 360px; margin-inline: auto; }
+.bar.bar-wrap .status { display: none; }
 
-/* ---------- Phones: two-row top bar, one column per screen (swipe snaps), full-screen email ---------- */
-@media (max-width: 640px) {
-  .bar { flex-wrap: wrap; row-gap: .5rem; padding: .5rem .75rem; }
-  .bar-side { display: contents; }
-  .bar h1 { display: block; font-size: 1.05rem; }
-  .bar h1 .logo { height: 1.9rem; }
-  .bar .status, .bar .spacer { display: none; }
-  .bar h1 { margin-right: auto; }
-  .bar .search-row-break { display: block; order: 9; flex: 0 0 100%; height: 0; }
-  .bar .search-box { order: 10; flex: 0 1 360px; margin-inline: auto; }
-  .bar .col-picker { color: var(--bar-text); }
-  .bar .search-box input { width: 100%; }
-  .suggest { width: calc(100vw - 1.5rem) !important; min-width: 0; }
-  /* Compose / Refresh / Settings become small icon buttons */
-  #btn-compose { font-size: 0; width: 40px; min-height: 40px; padding: 0; display: inline-grid; place-items: center; }
-  #btn-compose[hidden] { display: none; }
-  #btn-compose::before { content: '✏️'; font-size: 1.05rem; }
-  .sidebar { top: var(--bar-h, 104px); }
-  /* one column at a time, picked with the Columns button */
-  html, body { overflow-x: hidden; }
-  .col-picker { display: block; order: 11; flex: 1 0 100%; text-align: left; font-weight: 600; min-height: 42px; }
-  .col-picker[hidden] { display: none; }
-  .board { gap: 0; padding: .75rem; overflow-x: hidden; }
-  .column, body.cols-sized .column { flex: 1 1 100% !important; width: 100%; max-width: none; }
-  .column:not(.phone-shown), .add-column { display: none !important; }
-  .col-resize, .reader-resize, .reader-widen, .side-resize { display: none !important; }
-  .reader { width: 100% !important; padding: .75rem; }
-  .reader-head { margin: -.75rem -.75rem 0; padding: .75rem; }
-  .reader-top { top: -.75rem; margin: -.75rem -.75rem 0; padding: 0 .75rem .5rem; }
-  .reader-top .reader-head { margin: 0 -.75rem; }
-  .reader-head .esc-hint { display: none; }
-  .reader-head .reader-close svg { width: 26px; height: 26px; }
-  .actions { gap: .35rem; }
-}
 
-/* Columns picker: phones only */
-.col-picker { display: none; }
-@media (max-width: 640px) { .col-picker:not([hidden]) { display: block; } }
+/* Columns picker: was for the phone layout, removed (Paul, 2026-12-22) */
+.col-picker { display: none !important; }
 
 /* first open: which of your labels should be columns */
 dialog.pick-labels { max-width: 520px; width: calc(100% - 32px); border-radius: 14px; padding: 20px 22px; }
@@ -973,14 +926,6 @@ dialog.task-edit .title-row input { flex: 1; min-width: 0; }
 dialog.task-edit .open-linked { white-space: nowrap; padding: 0 14px; font-weight: 600; }
 dialog.task-edit .spacer { flex: 1; }
 .task-col h2 { min-height: max(44px, calc(2lh + .2rem)); }
-/* Phones: one task column per screen, swipe sideways for the next */
-@media (max-width: 640px) {
-  .task-cols { gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; }
-  .tasks-board .column:not(.phone-shown) { display: flex !important; }
-  .task-cols .column, .task-cols .add-task-col { flex: 0 0 calc(100% - 1.5rem) !important; scroll-snap-align: center; }
-  .task-tabs { flex-wrap: nowrap; overflow-x: auto; }
-  .task-tab { flex: none; }
-}
 /* bigger words in the Task column: names 1.2rem, "Task" title the size of the dates (Paul, 2026-11-09) */
 .gantt .glabel { font-size: 1.35rem; }
 .gantt .ghead .glabel { font-size: 1.625rem; font-weight: 400; letter-spacing: .08em; }
@@ -1425,10 +1370,8 @@ dialog.sig-designer .sig-textbar > .sig-align::before { content: ''; position: a
 
 /* Bottoms in line (Paul, 2026-12-02): every bar control ends where the logo's letters end. The logo
    sat 3px high (letters ended at 78, controls at 81), and Compose / Feedback were 1px taller. */
-@media (min-width: 641px) {
-  .bar h1 .logo { transform: translateY(3px); }
-  .bar #btn-compose, .bar .report-btn { height: 38px; min-height: 0; box-sizing: border-box; padding-block: 0; }
-}
+.bar h1 .logo { transform: translateY(3px); }
+.bar #btn-compose, .bar .report-btn { height: 38px; min-height: 0; box-sizing: border-box; padding-block: 0; }
 
 /* Right end (Paul, 2026-12-02): Tasks (Mail/Tasks switch), then Undo (and Redo), then the gear, 20px apart from
    it. Undo as bright as the gear, with the gear's hover, even when there is nothing to undo. */
@@ -1438,7 +1381,7 @@ dialog.sig-designer .sig-textbar > .sig-align::before { content: ''; position: a
 .bar #btn-undo:disabled:hover { background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.53); }
 /* Refresh / Compose / Download (and Board / Timeline in Tasks) start 17px further right, level with
    StediNote's Refresh / Take note (Paul, 2026-12-02). */
-@media (min-width: 641px) { .bar h1 { margin-right: calc(.895rem + 17px); } }
+.bar h1 { margin-right: calc(.895rem + 17px); }
 
 /* A ✕ on every project tab, smaller than the 29px squares, all alike (Paul, 2026-12-02) */
 .task-tab.has-x { padding-right: .4rem; }
@@ -1472,15 +1415,13 @@ body:has(#bulk:not([hidden])) .board { padding-top: calc(1rem + var(--bulk-room,
 .task-finish .undo-mini { width: 17px; height: 17px; display: block; }
 /* Narrower windows (Paul, 2026-12-02: the search box was squeezed to a sliver at ~1230px): the search box
    keeps at least 220px; the "Updated" time steps aside first. */
-@media (min-width: 641px) {
-  .bar .search-box { min-width: 220px; }
-}
-@media (min-width: 641px) and (max-width: 1450px) {
+.bar .search-box { min-width: 220px; }
+@media (max-width: 1450px) {
   .bar .status { display: none; }
 }
 /* Narrower windows (Paul, 2026-12-02): Compose becomes a 38px pencil button, like Refresh and Downloads,
    so Undo and the gear stay in view. */
-@media (min-width: 641px) and (max-width: 1300px) {
+@media (max-width: 1300px) {
   .bar #btn-compose { width: 38px; padding: 0; font-size: 0; overflow: hidden;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eef0e4' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: center; background-size: 20px 20px; }

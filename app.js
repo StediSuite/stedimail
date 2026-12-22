@@ -3260,7 +3260,6 @@ let barReserveW = 0;
 function barFit() {
   const bar = $('.bar');
   if (!bar) return;
-  if (innerWidth <= 640) { bar.classList.remove('bar-wrap'); return; }   // phones have their own two rows
   const cs = getComputedStyle(bar);
   const gap = parseFloat(cs.columnGap) || 0;
   const room = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -3365,7 +3364,6 @@ function render() {
 
 // Phones show one column at a time, chosen with the full-width "Columns" button under the search box.
 // (-1 = the search / folder column, shown while a search is open.)
-const phone = window.matchMedia('(max-width: 640px)');
 state.phoneCol = store.get('phoneCol', 0);
 
 function showPhoneColumn() {
@@ -3738,7 +3736,7 @@ function renderColumn(col, i) {
   }, { passive: true });
   node.append(...resizeHandles(node));
   head.title = 'Double-click to minimize or restore this column';
-  onDoubleClick(head, () => { if (!matchMedia('(max-width: 640px)').matches) toggleCollapsed(col, node); });
+  onDoubleClick(head, () => toggleCollapsed(col, node));
   const clearMarks = () => node.classList.remove('drop', 'insert-before', 'insert-after');
   if (columnMovable(col, i)) {
     head.draggable = true;
@@ -8183,7 +8181,7 @@ function renderTaskColumn(project, col, last) {
     [head, el('div', { class: 'cards' }, items.map((t) => renderTask(t, last)))]);
   node.append(...resizeHandles(node));
   head.title = 'Double-click to minimize or restore this column';
-  onDoubleClick(head, () => { if (!matchMedia('(max-width: 640px)').matches) toggleTaskCollapsed(p, col, node); });
+  onDoubleClick(head, () => toggleTaskCollapsed(p, col, node));
   if (!last) {
     head.draggable = true;
     head.classList.add('grab');
