@@ -2010,11 +2010,13 @@ function askConfirm(message, okLabel = 'OK', { cancelLabel = 'Cancel', danger = 
 }
 
 // Every message with a label (not Spam/Trash), for putting them back in the Inbox before the label goes.
-async function messagesWithLabel(id) {
+async function messagesWithLabel(id) {   // id: one label id, or several (emails that have all of them)
   const ids = [];
   let page = '';
   do {
-    const r = await api(`/messages?${new URLSearchParams({ labelIds: id, maxResults: '500', ...(page ? { pageToken: page } : {}) })}`);
+    const p = new URLSearchParams({ maxResults: '500', ...(page ? { pageToken: page } : {}) });
+    [id].flat().forEach((x) => p.append('labelIds', x));
+    const r = await api(`/messages?${p}`);
     for (const m of r.messages || []) ids.push(m.id);
     page = r.nextPageToken || '';
   } while (page);
@@ -3434,14 +3436,53 @@ async function removeColumn(i, afterDelete = false, { askTasks = true } = {}) {
   const id = state.labelIds[name];
   const own = isOwnLabel(name);
   const beforeLabels = { ...settings.columnLabels };
+  // Its label open as the first column (picked in the sidebar, like a search): removing the column also closes
+  // that and deletes the Gmail label (Paul, 2026-12-29). Only because the question says so; Undo puts the
+  // label back on the same emails (2026-12-07: an Undo that left emails unlabelled lost columns).
+  const labelName = labelNameOf(name);
+  let shown = !afterDelete && askTasks && state.folder === labelName && !!id;
+  let mail = null;
+  if (shown) {
+    try { const [all, inInbox] = await Promise.all([messagesWithLabel(id), messagesWithLabel([id, 'INBOX'])]); mail = { all, inInbox }; }
+    catch (e) { if (e instanceof AuthError) return; shown = false; }   // can't tell which emails: the label stays
+  }
   // Every delete asks first (Paul, 2026-11-08); emptying a column into Trash already asked.
   // The question says how many emails are affected and where they go (Paul, 2026-11-16).
-  if (!afterDelete && askTasks && !await askConfirm(await removeColumnMessage(name, id), 'Remove column')) return;
+  const question = shown
+    ? `Remove the “${name}” column and delete its Gmail label “${labelName}”?\n\n` +
+      (mail.all.length ? `Its ${emailsWord(mail.all.length)} will go back to your Inbox.` : 'It has no emails.')
+    : await removeColumnMessage(name, id);
+  if (!afterDelete && askTasks && !await askConfirm(question, 'Remove column')) return;
   const undoTasks = askTasks ? await askRemoveTaskProject(name) : null;
-  const undo = () => { settings.columnLabels = beforeLabels; saveColumnList(before); undoTasks?.(); };
+  let labelBack = null;
+  const undo = async () => {
+    if (labelBack) {
+      try { await labelBack(); labelBack = null; } catch (e) { if (!(e instanceof AuthError)) toast('Could not bring the label back: ' + e.message); return; }
+    }
+    settings.columnLabels = beforeLabels; saveColumnList(before); undoTasks?.();
+  };
   const after = before.filter((_, k) => k !== i - 1);
-  const redo = async () => saveColumnList(after);
+  const dropLabel = async () => {
+    if (state.folder === labelName) clearSearch();
+    try { labelBack = await deleteColumnLabel(labelName, mail); return true; }
+    catch (e) { if (!(e instanceof AuthError)) toast('Could not delete the label: ' + e.message); return false; }
+  };
+  const redo = async () => {
+    saveColumnList(after);
+    if (shown) {   // the emails as they are now, since Undo may have moved them
+      const l = state.userLabels.find((x) => x.name === labelName);
+      if (l) mail = { all: await messagesWithLabel(l.id), inInbox: await messagesWithLabel([l.id, 'INBOX']) };
+      await dropLabel();
+    }
+  };
   saveColumnList(after);
+  if (shown) {
+    if (!await dropLabel()) return;
+    const n = mail.all.length;
+    toast(`Removed “${name}” and deleted its Gmail label.${n ? ` ${emailsWord(n)} back in your Inbox.` : ''}`, { label: 'Undo', run: undo, redo });
+    if (n) loadBoard();
+    return;
+  }
   if (own) {               // one of their own labels: it stays exactly as it was in Gmail
     toast(said(`Removed the “${name}” column. Your label is unchanged.`), { label: 'Undo', run: undo, redo });
     return;
@@ -3450,6 +3491,33 @@ async function removeColumn(i, afterDelete = false, { askTasks = true } = {}) {
   // off every email that has it, and an Undo that brought the emails back from Trash then left them
   // unlabelled. The label stays in Gmail, empty or not; the person can delete it there.
   toast(said(`Removed “${name}”. Its Gmail label is kept.`), { label: 'Undo', run: undo, redo });
+}
+
+// Deletes a removed column's Gmail label, after the person said yes to exactly that. Its emails go to the
+// Inbox first so nothing ends up out of sight. Returns the undo: the label made again (same name, colour and
+// list settings) on the same emails, and the ones that were archived leave the Inbox again.
+async function deleteColumnLabel(labelName, mail) {
+  const l = state.userLabels.find((x) => x.name === labelName);
+  if (!l) return null;
+  const inInbox = new Set(mail.inInbox);
+  const archived = mail.all.filter((m) => !inInbox.has(m));
+  await batchModify(archived, ['INBOX'], []);
+  await api(`/labels/${l.id}`, { method: 'DELETE' });
+  setStatus('');
+  state.userLabels = state.userLabels.filter((x) => x.id !== l.id);
+  renderSidebar();
+  return async () => {
+    const made = await api('/labels', {
+      method: 'POST',
+      body: { name: l.name, labelListVisibility: l.labelListVisibility || 'labelShow',
+        messageListVisibility: l.messageListVisibility || 'show', ...(l.color ? { color: l.color } : {}) },
+    });
+    storeUserLabel(made);
+    await batchModify(mail.all, [made.id], []);
+    await batchModify(archived, [], ['INBOX']);
+    setStatus('');
+    renderSidebar();
+  };
 }
 
 async function addColumn(name, ask = false) {
