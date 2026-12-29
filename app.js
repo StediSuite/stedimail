@@ -4956,16 +4956,21 @@ const SPOKEN_MARKS = [
   // (Paul, 2026-12-09: "new paragraph" was typed with a stray mark, or not at all, the first time round).
   [/[ \t]*\bnew paragraph\b[.,?!;:]*\s*/gi, '\n\n'], [/[ \t]*\bnew ?line\b[.,?!;:]*\s*/gi, '\n'],
   [/[\s,.]*\bquestion mark\b[.,]?/gi, '?'], [/[\s,.]*\bexclamation (?:point|mark)\b[.,]?/gi, '!'],
+  // "quote xyz unquote" (or "end quote" / "close quote") types "xyz" in quote marks (Paul, 2026-12-29).
+  // Only as a pair: "quote" alone is a plain word ("get a quote").
+  [/\b(?:open )?quote\b[.,]?\s+(.+?)[.,]?\s+(?:unquote|(?:end|close) quote)\b/gi, '"$1"'],
   [/[\s,.]*\bfull stop\b[.,]?/gi, '.'],
   // "period" is also a plain word: not after the, a, trial, grace… ("the trial period ends")
-  [/\s*(?<!\b(?:the|a|an|this|that|each|per|same|one|trial|grace|waiting|time|billing|pay|notice|holiday|probation|cooling[- ]off|free|rest|test|sample)\s)\bperiod\b/gi, '.'], [/\s*\bcomma\b/gi, ','], [/\s*\bsemicolon\b/gi, ';'], [/\s*\bcolon\b/gi, ':'],
+  // The mark takes along a full stop or comma Chrome adds itself (Paul, 2026-12-29: "Period." typed "..").
+  [/\s*(?<!\b(?:the|a|an|this|that|each|per|same|one|trial|grace|waiting|time|billing|pay|notice|holiday|probation|cooling[- ]off|free|rest|test|sample)\s)\bperiod\b[.,]?/gi, '.'],
+  [/\s*\bcomma\b[.,]?/gi, ','], [/\s*\bsemicolon\b[.,]?/gi, ';'], [/\s*\bcolon\b[.,]?/gi, ':'],
 ];
 function spokenPunctuation(said, afterStop) {
   let t = said.trim();
   for (const [re, mark] of SPOKEN_MARKS) t = t.replace(re, mark);
   t = t.replace(/([.?!])(\p{L})/gu, '$1 $2')                                  // "you?fine" → "you? fine"
     .replace(/([.?!]\s+|\n)(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase());   // a new sentence or line starts with a capital
-  if (afterStop) t = t.replace(/^(\p{Ll})/u, (m) => m.toUpperCase());
+  if (afterStop) t = t.replace(/^("?)(\p{Ll})/u, (m, q, c) => q + c.toUpperCase());   // also inside an opening quote
   return t;
 }
 const endsSentence = (text) => !text.trim() || /[.?!\n]\s*$/.test(text);
